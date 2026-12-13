@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-export default function Auth() {
-  const [esRegistro, setEsRegistro] = useState(false)
+export default function Auth({ modo, onCambiarModo, onVolver }) {
+  const esRegistro = modo === 'registro'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repetir, setRepetir] = useState('')
@@ -36,75 +36,79 @@ export default function Auth() {
     }
   }
 
-  function cambiarModo() {
-    setEsRegistro(!esRegistro)
-    setPassword('')
-    setRepetir('')
-    setMensaje('')
-  }
-
   return (
-    <main>
-      <h1>{esRegistro ? 'Crea tu cuenta' : 'Iniciar sesión'}</h1>
+    <main className="auth">
+      <section className="auth-card">
+        <h1>{esRegistro ? 'Crea tu cuenta' : 'Iniciar sesión'}</h1>
 
-      <form onSubmit={enviar}>
-        <p>
-          <label>
-            Correo electrónico
-            <br />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </label>
-        </p>
-
-        <p>
-          <label>
-            Contraseña
-            <br />
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={esRegistro ? 'new-password' : 'current-password'}
-              minLength={esRegistro ? 8 : undefined}
-              required
-            />
-          </label>
-        </p>
-
-        {esRegistro && (
+        <form onSubmit={enviar}>
           <p>
             <label>
-              Repite la contraseña
+              Correo electrónico
               <br />
               <input
-                type="password"
-                value={repetir}
-                onChange={(e) => setRepetir(e.target.value)}
-                autoComplete="new-password"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
                 required
               />
             </label>
           </p>
-        )}
 
-        {mensaje && <p role="alert">{mensaje}</p>}
+          <p>
+            <label>
+              Contraseña
+              <br />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={esRegistro ? 'new-password' : 'current-password'}
+                minLength={esRegistro ? 8 : undefined}
+                required
+              />
+            </label>
+          </p>
 
-        <button type="submit" disabled={enviando}>
-          {esRegistro ? 'Crear cuenta' : 'Entrar'}
-        </button>
-      </form>
+          {esRegistro && (
+            <p>
+              <label>
+                Repite la contraseña
+                <br />
+                <input
+                  type="password"
+                  value={repetir}
+                  onChange={(e) => setRepetir(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </label>
+            </p>
+          )}
 
-      <p>
-        <button type="button" onClick={cambiarModo}>
-          {esRegistro ? 'Ya tengo cuenta' : 'Crear una cuenta'}
-        </button>
-      </p>
+          {mensaje && <p role="alert">{mensaje}</p>}
+
+          <button type="submit" className="boton" disabled={enviando}>
+            {esRegistro ? 'Crear cuenta' : 'Entrar'}
+          </button>
+        </form>
+
+        <p>
+          <button
+            type="button"
+            className="enlace"
+            onClick={() => onCambiarModo(esRegistro ? 'login' : 'registro')}
+          >
+            {esRegistro ? 'Ya tengo cuenta' : 'Crear una cuenta'}
+          </button>
+        </p>
+        <p>
+          <button type="button" className="enlace" onClick={onVolver}>
+            Volver al inicio
+          </button>
+        </p>
+      </section>
     </main>
   )
 }

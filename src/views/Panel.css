@@ -1,0 +1,10 @@
+.panel {
+  display: flex;
+  min-height: 100svh;
+}
+
+.panel-contenido {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+}

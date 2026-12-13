@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Auth from './components/Auth'
 import { supabase } from './lib/supabase'
+import Panel from './views/Panel'
 import WelcomeView from './views/WelcomeView'
 
 function App() {
@@ -40,14 +41,7 @@ function App() {
     )
   }
 
-  return (
-    <main>
-      <p>Sesión iniciada como {session.user.email}</p>
-      <button type="button" onClick={() => supabase.auth.signOut()}>
-        Cerrar sesión
-      </button>
-    </main>
-  )
+  return <Panel email={session.user.email} />
 }
 
 export default App

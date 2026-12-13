@@ -3,6 +3,7 @@ import Auth from './components/Auth'
 import { supabase } from './lib/supabase'
 import Panel from './views/Panel'
 import WelcomeView from './views/WelcomeView'
+import './tema.css'
 
 function App() {
   const [session, setSession] = useState(null)
@@ -18,6 +19,13 @@ function App() {
     })
     return () => data.subscription.unsubscribe()
   }, [])
+
+  // Sin sesión se usa siempre el modo claro
+  const tema = session?.user.user_metadata?.tema === 'dark' ? 'dark' : 'light'
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = tema
+  }, [tema])
 
   if (cargando) return <p>Cargando...</p>
 

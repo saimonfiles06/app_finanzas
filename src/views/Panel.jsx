@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Sidebar from '../components/Sidebar'
 import { supabase } from '../lib/supabase'
+import Cuenta from './Cuenta'
 import './Panel.css'
 
 export default function Panel({ email }) {
@@ -15,7 +16,7 @@ export default function Panel({ email }) {
       />
       <main className="panel-contenido">
         <h1>{seccion}</h1>
-        {seccion === 'Cuenta' && <p>Sesión iniciada como {email}</p>}
+        {seccion === 'Cuenta' && <Cuenta email={email} />}
       </main>
     </div>
   )

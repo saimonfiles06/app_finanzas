@@ -1,0 +1,60 @@
+/* Modo oscuro: solo cambia colores */
+
+:root[data-theme='dark'] {
+  --color-fondo: #111827;
+  --color-texto: #f3f4f6;
+  --color-borde: #374151;
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] body {
+  background: var(--color-fondo);
+}
+
+:root[data-theme='dark'] :is(.sidebar, .cuenta-tarjeta) {
+  background: #1f2937;
+}
+
+:root[data-theme='dark'] :is(input, .campo-password-fila button, .selector-tema label) {
+  background: #111827;
+  color: var(--color-texto);
+}
+
+:root[data-theme='dark'] :is(.sidebar-grupo h2, .cuenta-etiqueta) {
+  color: #a8b2c3;
+}
+
+:root[data-theme='dark'] :is(.sidebar-opcion:hover, .sidebar-opcion[aria-current='page']) {
+  background: #263a60;
+}
+
+:root[data-theme='dark'] :is(.sidebar-opcion[aria-current='page'], .campo-password-fila button) {
+  color: #a9c4ff;
+}
+
+:root[data-theme='dark'] .sidebar-salir {
+  color: #ffb3b3;
+}
+
+:root[data-theme='dark'] .sidebar-salir:hover {
+  background: #482525;
+}
+
+:root[data-theme='dark'] .cambiar-password-aviso.error {
+  color: #ffb3b3;
+}
+
+:root[data-theme='dark'] .cambiar-password-aviso.exito {
+  color: #a8e6bb;
+}
+
+/* Logo según el tema */
+
+.sidebar-logo.para-oscuro,
+:root[data-theme='dark'] .sidebar-logo.para-claro {
+  display: none;
+}
+
+:root[data-theme='dark'] .sidebar-logo.para-oscuro {
+  display: block;
+}

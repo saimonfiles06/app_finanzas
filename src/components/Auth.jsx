@@ -94,20 +94,22 @@ export default function Auth({ modo, onCambiarModo, onVolver }) {
           </button>
         </form>
 
-        <p>
+        <div className="auth-acciones">
           <button
             type="button"
-            className="enlace"
+            className="boton boton-secundario"
             onClick={() => onCambiarModo(esRegistro ? 'login' : 'registro')}
           >
-            {esRegistro ? 'Ya tengo cuenta' : 'Crear una cuenta'}
+            {esRegistro ? 'Iniciar sesión' : 'Crear cuenta'}
           </button>
-        </p>
-        <p>
-          <button type="button" className="enlace" onClick={onVolver}>
+          <button
+            type="button"
+            className="boton boton-secundario"
+            onClick={onVolver}
+          >
             Volver al inicio
           </button>
-        </p>
+        </div>
       </section>
     </main>
   )

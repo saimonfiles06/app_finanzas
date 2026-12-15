@@ -2,11 +2,6 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import './SelectorTema.css'
 
-const TEMAS = [
-  { valor: 'light', nombre: 'Claro' },
-  { valor: 'dark', nombre: 'Oscuro' },
-]
-
 function ponerTema(tema) {
   document.documentElement.dataset.theme = tema
 }
@@ -38,20 +33,18 @@ export default function SelectorTema() {
   }
 
   return (
-    <fieldset className="selector-tema" disabled={guardando}>
-      <legend>Modo de visualización</legend>
-      {TEMAS.map(({ valor, nombre }) => (
-        <label key={valor}>
-          <input
-            type="radio"
-            name="tema"
-            checked={tema === valor}
-            onChange={() => elegir(valor)}
-          />
-          {nombre}
-        </label>
-      ))}
+    <div className="selector-tema">
+      <label>
+        Modo oscuro
+        <input
+          type="checkbox"
+          role="switch"
+          checked={tema === 'dark'}
+          disabled={guardando}
+          onChange={(e) => elegir(e.target.checked ? 'dark' : 'light')}
+        />
+      </label>
       {error && <p role="alert">{error}</p>}
-    </fieldset>
+    </div>
   )
 }

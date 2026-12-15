@@ -15,7 +15,7 @@
   background: #1f2937;
 }
 
-:root[data-theme='dark'] :is(input, .campo-password-fila button, .selector-tema label) {
+:root[data-theme='dark'] :is(input:not([role='switch']), .campo-password-fila button) {
   background: #111827;
   color: var(--color-texto);
 }

@@ -1,0 +1,192 @@
+
+.banco-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.banco-lista-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.banco-lista-cabecera h3 {
+  margin: 0;
+  color: #173f61;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.banco-lista-cabecera span {
+  color: #71899b;
+  font-size: 13px;
+}
+
+.banco-lista-elementos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.banco-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #dce7ee;
+  border-radius: 10px;
+  background-color: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.banco-tarjeta:hover {
+  border-color: #b7d5e8;
+  box-shadow: 0 3px 12px rgba(23, 63, 97, 0.06);
+}
+
+.banco-tarjeta-informacion {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.banco-tarjeta-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: #eaf5fb;
+  color: #1664c2;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.banco-tarjeta-datos {
+  min-width: 0;
+}
+
+.banco-tarjeta-datos h4 {
+  margin: 0 0 7px;
+  color: #173f61;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.banco-tarjeta-saldo {
+  margin: 0 0 5px;
+  color: #456176;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.banco-tarjeta-fecha {
+  margin: 0 0 10px;
+  color: #8297a6;
+  font-size: 12px;
+}
+
+.banco-tarjeta-permisos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.banco-permiso {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.banco-permiso.ingreso {
+  background-color: #e7f6ed;
+  color: #27834b;
+}
+
+.banco-permiso.gasto {
+  background-color: #fff0e9;
+  color: #c56a36;
+}
+
+.banco-tarjeta-acciones {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.banco-tarjeta-acciones button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.banco-accion-editar {
+  background-color: #eaf5fb;
+  color: #1664c2;
+}
+
+.banco-accion-editar:hover {
+  background-color: #d7ebf7;
+}
+
+.banco-accion-eliminar {
+  background-color: #fff0f0;
+  color: #c0392b;
+}
+
+.banco-accion-eliminar:hover {
+  background-color: #fbdede;
+}
+
+.banco-lista-vacia {
+  padding: 35px 20px;
+  border: 1px dashed #cbdbe5;
+  border-radius: 10px;
+  background-color: #f8fbfd;
+  text-align: center;
+}
+
+.banco-lista-vacia h3 {
+  margin: 0 0 8px;
+  color: #173f61;
+  font-size: 16px;
+}
+
+.banco-lista-vacia p {
+  margin: 0;
+  color: #71899b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .banco-tarjeta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .banco-tarjeta-acciones {
+    width: 100%;
+  }
+
+  .banco-tarjeta-acciones button {
+    flex: 1;
+  }
+}

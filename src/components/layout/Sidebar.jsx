@@ -1,5 +1,5 @@
-import logoParaOscuro from "../assets/logo_claro.png";
-import logoParaClaro from "../assets/logo_oscuro.png";
+import logoParaOscuro from "../../assets/logo_claro.png";
+import logoParaClaro from "../../assets/logo_oscuro.png";
 import "./Sidebar.css";
 
 const GRUPOS = [

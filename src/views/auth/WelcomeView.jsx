@@ -1,4 +1,4 @@
-import logo from '../assets/logo_oscuro.png'
+import logo from '../../assets/logo_oscuro.png'
 
 export default function WelcomeView({ onRegistro, onLogin }) {
   return (

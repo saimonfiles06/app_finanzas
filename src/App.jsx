@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import Auth from './components/Auth'
+import Auth from './components/auth/Auth'
 import { supabase } from './lib/supabase'
-import Panel from './views/Panel'
-import WelcomeView from './views/WelcomeView'
+import Panel from './components/layout/Panel'
+import WelcomeView from './views/auth/WelcomeView'
 import './tema.css'
 
 function App() {

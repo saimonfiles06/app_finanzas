@@ -1,5 +1,5 @@
-import CambiarPassword from '../components/CambiarPassword'
-import SelectorTema from '../components/SelectorTema'
+import CambiarPassword from '../../components/cuenta/CambiarPassword'
+import SelectorTema from '../../components/cuenta/SelectorTema'
 import './Cuenta.css'
 
 export default function Cuenta({ email }) {

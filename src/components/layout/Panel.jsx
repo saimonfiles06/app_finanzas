@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import Sidebar from '../components/Sidebar'
-import { supabase } from '../lib/supabase'
-import Cuenta from './Cuenta'
+import Sidebar from './Sidebar'
+import { supabase } from '../../lib/supabase'
+import Cuenta from '../../views/cuenta/Cuenta'
 import './Panel.css'
 
 export default function Panel({ email }) {

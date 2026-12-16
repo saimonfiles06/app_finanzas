@@ -1,0 +1,120 @@
+
+.categoria-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.categoria-lista-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.categoria-lista-cabecera h2 {
+  margin: 0;
+  color: var(--color-texto);
+  font-size: 1.1rem;
+}
+
+.categoria-lista-contador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 20px;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.categoria-lista-elementos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.categoria-lista-elemento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--color-borde);
+  border-radius: 9px;
+  background: var(--color-superficie);
+}
+
+.categoria-lista-informacion {
+  min-width: 0;
+}
+
+.categoria-lista-nombre {
+  color: var(--color-texto);
+  font-size: 0.95rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.categoria-lista-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.categoria-lista-acciones button {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.categoria-lista-editar {
+  color: var(--color-primario);
+}
+
+.categoria-lista-editar:hover {
+  background: var(--color-fondo);
+}
+
+.categoria-lista-eliminar {
+  color: #dc3545;
+}
+
+.categoria-lista-eliminar:hover {
+  background: rgba(220, 53, 69, 0.08);
+}
+
+.categoria-lista-vacia {
+  padding: 25px 15px;
+  border: 1px dashed var(--color-borde);
+  border-radius: 9px;
+  text-align: center;
+  color: var(--color-texto-secundario);
+  font-size: 0.9rem;
+}
+
+.categoria-lista-vacia p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .categoria-lista-elemento {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .categoria-lista-acciones {
+    width: 100%;
+  }
+}

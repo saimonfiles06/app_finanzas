@@ -1,0 +1,135 @@
+
+.categorias {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.categorias-introduccion p {
+  margin: 0;
+  color: var(--color-texto-secundario);
+  font-size: 0.95rem;
+}
+
+.categorias-formulario-tarjeta {
+  padding: 22px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+}
+
+.categorias-listados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.categorias-mensaje-exito,
+.categorias-mensaje-error {
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.categorias-mensaje-exito {
+  background: rgba(25, 135, 84, 0.1);
+  color: #198754;
+}
+
+.categorias-mensaje-error {
+  background: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+}
+
+.categorias-estado {
+  margin: 10px 0;
+  color: var(--color-texto-secundario);
+  text-align: center;
+}
+
+/* Confirmación de eliminación */
+
+.categorias-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.categorias-modal {
+  width: 100%;
+  max-width: 430px;
+  padding: 25px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.categorias-modal h2 {
+  margin: 0 0 15px;
+  color: var(--color-texto);
+  font-size: 1.2rem;
+}
+
+.categorias-modal p {
+  color: var(--color-texto);
+  line-height: 1.5;
+}
+
+.categorias-modal-aviso {
+  font-size: 0.85rem;
+  color: var(--color-texto-secundario) !important;
+}
+
+.categorias-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.categorias-modal-acciones button {
+  padding: 10px 16px;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.categorias-modal-cancelar {
+  border: 1px solid var(--color-borde);
+  background: transparent;
+  color: var(--color-texto);
+}
+
+.categorias-modal-confirmar {
+  border: 1px solid #dc3545;
+  background: #dc3545;
+  color: white;
+}
+
+.categorias-modal-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 850px) {
+  .categorias-listados {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .categorias-formulario-tarjeta {
+    padding: 16px;
+  }
+
+  .categorias-modal {
+    padding: 20px;
+  }
+}

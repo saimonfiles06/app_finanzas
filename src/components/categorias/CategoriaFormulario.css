@@ -1,0 +1,79 @@
+
+.categoria-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.categoria-formulario-cabecera h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--color-texto);
+}
+
+.categoria-formulario-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.categoria-formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.categoria-formulario-campo label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.categoria-formulario-campo input,
+.categoria-formulario-campo select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.categoria-formulario-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.categoria-formulario-guardar {
+  min-height: 42px;
+}
+
+.categoria-formulario-cancelar {
+  padding: 10px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.categoria-formulario-error {
+  margin: 0;
+  color: #dc3545;
+  font-size: 0.875rem;
+}
+
+.categoria-formulario button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .categoria-formulario-acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

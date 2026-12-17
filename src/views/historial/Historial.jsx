@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import {
   listarRegistros,
   crearRegistro,
-  actualizarRegistro
+  actualizarRegistro,
+  eliminarRegistro
 } from '../../services/registrosService'
 import RegistroFormulario from '../../components/historial/RegistroFormulario'
 import './Historial.css'
@@ -40,6 +41,8 @@ export default function Historial() {
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [registroEditando, setRegistroEditando] = useState(null)
+  const [registroPendienteEliminar, setRegistroPendienteEliminar] = useState(null)
+  const [registroEliminando, setRegistroEliminando] = useState(null)
 
   // Cargar los registros existentes.
   useEffect(() => {
@@ -122,6 +125,45 @@ export default function Historial() {
     setError('')
   }
 
+  // Solicitar confirmación antes de eliminar.
+  function solicitarEliminacion(registro) {
+    setRegistroPendienteEliminar(registro)
+    setError('')
+  }
+
+  // Cancelar la eliminación.
+  function cancelarEliminacion() {
+    if (registroEliminando !== null) return
+
+    setRegistroPendienteEliminar(null)
+  }
+
+  // Eliminar el registro después de confirmar.
+  async function handleEliminar() {
+    if (!registroPendienteEliminar || registroEliminando !== null) {
+      return
+    }
+
+    const registro = registroPendienteEliminar
+
+    try {
+      setError('')
+      setRegistroEliminando(registro.id)
+
+      await eliminarRegistro(registro.id)
+
+      setRegistros((actuales) =>
+        actuales.filter((item) => item.id !== registro.id)
+      )
+
+      setRegistroPendienteEliminar(null)
+    } catch (err) {
+      setError(err.message || 'No se ha podido eliminar el registro.')
+    } finally {
+      setRegistroEliminando(null)
+    }
+  }
+
   return (
     <section className="historial">
       <header className="historial-cabecera">
@@ -202,14 +244,25 @@ export default function Historial() {
                     {formatoImporte.format(Number(registro.importe))}
                   </td>
 
-                  <td>
+                  <td className="historial-acciones">
                     <button
                       type="button"
                       className="historial-boton-editar"
                       onClick={() => abrirEdicion(registro)}
+                      disabled={registroEliminando !== null}
                       aria-label={`Editar registro ${registro.id}`}
                     >
                       Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      className="historial-boton-eliminar"
+                      onClick={() => solicitarEliminacion(registro)}
+                      disabled={registroEliminando !== null}
+                      aria-label={`Eliminar registro ${registro.id}`}
+                    >
+                      Eliminar
                     </button>
                   </td>
                 </tr>
@@ -219,6 +272,7 @@ export default function Historial() {
         </div>
       )}
 
+      {/* Modal para crear o editar registros */}
       {mostrarFormulario && (
         <div
           className="historial-modal-fondo"
@@ -254,6 +308,87 @@ export default function Historial() {
               onGuardar={handleGuardar}
               onCancelar={cerrarFormulario}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Modal de confirmación de eliminación */}
+      {registroPendienteEliminar && (
+        <div
+          className="historial-modal-fondo"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              cancelarEliminacion()
+            }
+          }}
+        >
+          <div
+            className="historial-modal historial-modal-confirmacion"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="historial-confirmacion-titulo"
+          >
+            <div className="historial-modal-cabecera">
+              <h2 id="historial-confirmacion-titulo">
+                Eliminar registro
+              </h2>
+
+              <button
+                type="button"
+                className="historial-modal-cerrar"
+                onClick={cancelarEliminacion}
+                disabled={registroEliminando !== null}
+                aria-label="Cerrar confirmación"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="historial-confirmacion-texto">
+              ¿Estás seguro de que quieres eliminar este registro?
+            </p>
+
+            <div className="historial-confirmacion-detalle">
+              <strong>
+                {registroPendienteEliminar.descripcion || 'Sin descripción'}
+              </strong>
+
+              <span>
+                {registroPendienteEliminar.tipo === 'ingreso'
+                  ? 'Ingreso'
+                  : 'Gasto'}
+                {' · '}
+                {formatoImporte.format(
+                  Number(registroPendienteEliminar.importe)
+                )}
+              </span>
+            </div>
+
+            <p className="historial-confirmacion-aviso">
+              Esta acción no se puede deshacer.
+            </p>
+
+            <div className="historial-confirmacion-acciones">
+              <button
+                type="button"
+                className="historial-boton-cancelar"
+                disabled={registroEliminando !== null}
+                onClick={cancelarEliminacion}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="historial-boton-eliminar"
+                disabled={registroEliminando !== null}
+                onClick={handleEliminar}
+              >
+                {registroEliminando !== null
+                  ? 'Eliminando...'
+                  : 'Eliminar registro'}
+              </button>
+            </div>
           </div>
         </div>
       )}

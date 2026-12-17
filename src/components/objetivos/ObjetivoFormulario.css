@@ -1,0 +1,129 @@
+
+.objetivo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.objetivo-formulario-cabecera h2 {
+  margin: 0 0 7px;
+  color: var(--color-texto);
+  font-size: 1.1rem;
+}
+
+.objetivo-formulario-cabecera p {
+  margin: 0;
+  color: var(--color-texto-secundario, #6b7280);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.objetivo-formulario-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.objetivo-formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.objetivo-formulario-campo label {
+  color: var(--color-texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.objetivo-formulario-campo input {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie, #fff);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.objetivo-formulario-campo input:focus {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 1px;
+}
+
+.objetivo-formulario-opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--color-borde);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.objetivo-formulario-opcion > input {
+  width: 17px;
+  height: 17px;
+  min-height: auto;
+  margin: 2px 0 0;
+  accent-color: var(--color-principal);
+  flex-shrink: 0;
+}
+
+.objetivo-formulario-opcion span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.objetivo-formulario-opcion strong {
+  color: var(--color-texto);
+  font-size: 0.9rem;
+}
+
+.objetivo-formulario-opcion small {
+  color: var(--color-texto-secundario, #6b7280);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.objetivo-formulario-error {
+  margin: 0;
+  color: #dc3545;
+  font-size: 0.875rem;
+}
+
+.objetivo-formulario-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.objetivo-formulario-guardar {
+  min-height: 42px;
+}
+
+.objetivo-formulario-cancelar {
+  padding: 10px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.objetivo-formulario button:disabled,
+.objetivo-formulario input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .objetivo-formulario-acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

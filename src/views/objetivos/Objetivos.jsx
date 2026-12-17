@@ -1,0 +1,256 @@
+
+import { useEffect, useState } from 'react'
+
+import {
+  listarObjetivos,
+  crearObjetivo,
+  actualizarObjetivo,
+  eliminarObjetivo
+} from '../../services/objetivosService'
+
+import ObjetivoFormulario from '../../components/objetivos/ObjetivoFormulario'
+import ObjetivoLista from '../../components/objetivos/ObjetivoLista'
+
+import './Objetivos.css'
+
+export default function Objetivos() {
+  const [objetivos, setObjetivos] = useState([])
+  const [cargando, setCargando] = useState(true)
+
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [objetivoEditar, setObjetivoEditar] = useState(null)
+
+  const [objetivoEliminar, setObjetivoEliminar] = useState(null)
+  const [eliminando, setEliminando] = useState(false)
+
+  const [mensaje, setMensaje] = useState('')
+  const [error, setError] = useState('')
+
+  // Cargar los objetivos del usuario.
+  async function cargarObjetivos() {
+    try {
+      setCargando(true)
+      setError('')
+
+      const datos = await listarObjetivos()
+      setObjetivos(datos)
+    } catch (err) {
+      setError(err.message || 'No se han podido cargar los objetivos.')
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  useEffect(() => {
+    cargarObjetivos()
+  }, [])
+
+  // Abrir el formulario para crear un objetivo.
+  function abrirNuevoObjetivo() {
+    setObjetivoEditar(null)
+    setMensaje('')
+    setError('')
+    setMostrarFormulario(true)
+  }
+
+  // Abrir el formulario para editar un objetivo.
+  function abrirEditarObjetivo(objetivo) {
+    setObjetivoEditar(objetivo)
+    setMensaje('')
+    setError('')
+    setMostrarFormulario(true)
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
+  }
+
+  // Cerrar el formulario.
+  function cerrarFormulario() {
+    setMostrarFormulario(false)
+    setObjetivoEditar(null)
+  }
+
+  // Crear o actualizar un objetivo.
+  async function guardarObjetivo(datos) {
+    setError('')
+    setMensaje('')
+
+    if (objetivoEditar) {
+      await actualizarObjetivo(objetivoEditar.id, datos)
+      setMensaje('Objetivo actualizado correctamente.')
+    } else {
+      await crearObjetivo(datos)
+      setMensaje('Objetivo creado correctamente.')
+    }
+
+    cerrarFormulario()
+    await cargarObjetivos()
+  }
+
+  // Solicitar confirmación antes de eliminar.
+  function solicitarEliminarObjetivo(objetivo) {
+    setObjetivoEliminar(objetivo)
+    setMensaje('')
+    setError('')
+  }
+
+  // Confirmar eliminación.
+  async function confirmarEliminarObjetivo() {
+    if (!objetivoEliminar || eliminando) return
+
+    try {
+      setEliminando(true)
+      setError('')
+
+      await eliminarObjetivo(objetivoEliminar.id)
+
+      setMensaje(
+        `El objetivo ${objetivoEliminar.nombre} se ha eliminado correctamente.`
+      )
+
+      setObjetivos((actuales) =>
+        actuales.filter(
+          (objetivo) => objetivo.id !== objetivoEliminar.id
+        )
+      )
+
+      setObjetivoEliminar(null)
+    } catch (err) {
+      setError(
+        err.message || 'No se ha podido eliminar el objetivo.'
+      )
+    } finally {
+      setEliminando(false)
+    }
+  }
+
+  return (
+    <section className="objetivos-vista">
+      <div className="objetivos-cabecera">
+        <div>
+          <p>
+            Define tus metas de ahorro y consulta cuánto has conseguido
+            acumular para cada una.
+          </p>
+        </div>
+
+        {!mostrarFormulario && (
+          <button
+            type="button"
+            className="objetivos-boton-nuevo"
+            onClick={abrirNuevoObjetivo}
+          >
+            + Nuevo objetivo
+          </button>
+        )}
+      </div>
+
+      {mensaje && (
+        <div className="objetivos-mensaje-exito" role="status">
+          {mensaje}
+        </div>
+      )}
+
+      {error && !objetivoEliminar && (
+        <div className="objetivos-mensaje-error" role="alert">
+          {error}
+        </div>
+      )}
+
+      {mostrarFormulario ? (
+        <div className="objetivos-formulario-contenedor">
+          <h3>
+            {objetivoEditar ? 'Editar objetivo' : 'Nuevo objetivo'}
+          </h3>
+
+          <ObjetivoFormulario
+            objetivo={objetivoEditar}
+            onGuardar={guardarObjetivo}
+            onCancelar={cerrarFormulario}
+          />
+        </div>
+      ) : (
+        <>
+          {cargando ? (
+            <p className="objetivos-cargando">
+              Cargando objetivos...
+            </p>
+          ) : (
+            <ObjetivoLista
+              objetivos={objetivos}
+              onEditar={abrirEditarObjetivo}
+              onEliminar={solicitarEliminarObjetivo}
+            />
+          )}
+        </>
+      )}
+
+      {objetivoEliminar && (
+        <div
+          className="objetivos-modal-fondo"
+          onMouseDown={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              !eliminando
+            ) {
+              setObjetivoEliminar(null)
+              setError('')
+            }
+          }}
+        >
+          <section
+            className="objetivos-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="objetivos-modal-titulo"
+          >
+            <h3 id="objetivos-modal-titulo">
+              Eliminar objetivo
+            </h3>
+
+            <p>
+              ¿Estás seguro de que quieres eliminar el objetivo{' '}
+              <strong>{objetivoEliminar.nombre}</strong>?
+            </p>
+
+            <p className="objetivos-modal-aviso">
+              Si el objetivo tiene aportaciones registradas, no se podrá
+              eliminar. Esta acción no se puede deshacer.
+            </p>
+
+            {error && (
+              <div className="objetivos-mensaje-error" role="alert">
+                {error}
+              </div>
+            )}
+
+            <div className="objetivos-modal-acciones">
+              <button
+                type="button"
+                className="objetivos-modal-cancelar"
+                onClick={() => {
+                  setObjetivoEliminar(null)
+                  setError('')
+                }}
+                disabled={eliminando}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="objetivos-modal-confirmar"
+                onClick={confirmarEliminarObjetivo}
+                disabled={eliminando}
+              >
+                {eliminando ? 'Eliminando...' : 'Eliminar objetivo'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </section>
+  )
+}

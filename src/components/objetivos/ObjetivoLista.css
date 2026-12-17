@@ -1,0 +1,262 @@
+
+.objetivo-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.objetivo-lista-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.objetivo-lista-cabecera h3 {
+  margin: 0;
+  color: #173f61;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.objetivo-lista-cabecera span {
+  color: #71899b;
+  font-size: 13px;
+}
+
+.objetivo-lista-elementos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.objetivo-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #dce7ee;
+  border-radius: 10px;
+  background-color: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.objetivo-tarjeta:hover {
+  border-color: #b7d5e8;
+  box-shadow: 0 3px 12px rgba(23, 63, 97, 0.06);
+}
+
+.objetivo-tarjeta-contenido {
+  flex: 1;
+  min-width: 0;
+}
+
+.objetivo-tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 17px;
+}
+
+.objetivo-tarjeta-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  background-color: #eaf5fb;
+  font-size: 21px;
+}
+
+.objetivo-tarjeta-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.objetivo-tarjeta-titulo h4 {
+  margin: 0;
+  color: #173f61;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.objetivo-etiqueta-emergencia,
+.objetivo-etiqueta-completado {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.objetivo-etiqueta-emergencia {
+  background-color: #eaf5fb;
+  color: #1664c2;
+}
+
+.objetivo-etiqueta-completado {
+  background-color: #e7f6ed;
+  color: #27834b;
+}
+
+.objetivo-tarjeta-saldo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  color: #71899b;
+  font-size: 12px;
+}
+
+.objetivo-tarjeta-saldo strong {
+  color: #173f61;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.objetivo-progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.objetivo-progreso-informacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #71899b;
+  font-size: 12px;
+}
+
+.objetivo-progreso-informacion strong {
+  color: #1664c2;
+  font-size: 13px;
+}
+
+.objetivo-progreso-barra {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background-color: #eaf0f4;
+}
+
+.objetivo-progreso-relleno {
+  height: 100%;
+  border-radius: inherit;
+  background-color: #2aa8cb;
+  transition: width 0.3s ease;
+}
+
+.objetivo-progreso-relleno.completado {
+  background-color: #27834b;
+}
+
+.objetivo-progreso-restante {
+  margin: 0;
+  color: #8297a6;
+  font-size: 11px;
+}
+
+.objetivo-sin-configurar {
+  margin: 0;
+  color: #8297a6;
+  font-size: 12px;
+}
+
+.objetivo-tarjeta-fecha {
+  margin: 12px 0 0;
+  color: #8297a6;
+  font-size: 12px;
+}
+
+.objetivo-tarjeta-acciones {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.objetivo-tarjeta-acciones button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.objetivo-accion-editar {
+  background-color: #eaf5fb;
+  color: #1664c2;
+}
+
+.objetivo-accion-editar:hover {
+  background-color: #d7ebf7;
+}
+
+.objetivo-accion-eliminar {
+  background-color: #fff0f0;
+  color: #c0392b;
+}
+
+.objetivo-accion-eliminar:hover {
+  background-color: #fbdede;
+}
+
+/* Estado sin objetivos */
+
+.objetivo-lista-vacia {
+  padding: 35px 20px;
+  border: 1px dashed #cbdbe5;
+  border-radius: 10px;
+  background-color: #f8fbfd;
+  text-align: center;
+}
+
+.objetivo-lista-vacia h3 {
+  margin: 0 0 8px;
+  color: #173f61;
+  font-size: 16px;
+}
+
+.objetivo-lista-vacia p {
+  margin: 0;
+  color: #71899b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .objetivo-tarjeta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .objetivo-tarjeta-acciones {
+    width: 100%;
+  }
+
+  .objetivo-tarjeta-acciones button {
+    flex: 1;
+  }
+
+  .objetivo-progreso {
+    max-width: none;
+  }
+}

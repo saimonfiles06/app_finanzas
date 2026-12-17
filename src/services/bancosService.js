@@ -18,10 +18,12 @@ function validarBanco(datos) {
     throw new Error('El nombre del banco es obligatorio.')
   }
 
-  if (datos.saldo_inicial === '' ||
-      datos.saldo_inicial === null ||
-      datos.saldo_inicial === undefined ||
-      !Number.isFinite(Number(datos.saldo_inicial))) {
+  if (
+    datos.saldo_inicial === '' ||
+    datos.saldo_inicial === null ||
+    datos.saldo_inicial === undefined ||
+    !Number.isFinite(Number(datos.saldo_inicial))
+  ) {
     throw new Error('Introduce un saldo inicial válido.')
   }
 
@@ -33,10 +35,7 @@ function validarBanco(datos) {
     throw new Error('La fecha inicial es obligatoria.')
   }
 
-  if (
-    !datos.permite_ingresos &&
-    !datos.permite_gastos
-  ) {
+  if (!datos.permite_ingresos && !datos.permite_gastos) {
     throw new Error(
       'El banco debe permitir ingresos, gastos o ambos.'
     )
@@ -67,17 +66,64 @@ function gestionarError(error) {
   }
 }
 
-// Listar bancos activos del usuario autenticado.
+// Convertir importes a céntimos para evitar errores de precisión.
+function convertirACentimos(importe) {
+  return Math.round(Number(importe) * 100)
+}
+
+// Listar bancos activos y calcular su saldo actual.
 export async function listarBancos() {
-  const { data, error } = await supabase
+  const { data: bancos, error: errorBancos } = await supabase
     .from('bancos')
     .select(CAMPOS_BANCO)
     .eq('eliminado', false)
     .order('nombre', { ascending: true })
 
-  if (error) gestionarError(error)
+  if (errorBancos) gestionarError(errorBancos)
 
-  return data
+  if (!bancos || bancos.length === 0) {
+    return []
+  }
+
+  // Obtener todos los movimientos bancarios del usuario.
+  const { data: movimientos, error: errorMovimientos } = await supabase
+    .from('movimientos_bancos')
+    .select('banco_id, importe')
+
+  if (errorMovimientos) gestionarError(errorMovimientos)
+
+  // Agrupar los importes por banco.
+  const saldosMovimientos = new Map()
+
+  movimientos.forEach((movimiento) => {
+    const bancoId = String(movimiento.banco_id)
+    const importeCentimos = convertirACentimos(movimiento.importe)
+
+    const acumulado = saldosMovimientos.get(bancoId) || 0
+
+    saldosMovimientos.set(
+      bancoId,
+      acumulado + importeCentimos
+    )
+  })
+
+  // Calcular el saldo actual de cada banco.
+  return bancos.map((banco) => {
+    const saldoInicialCentimos = convertirACentimos(
+      banco.saldo_inicial
+    )
+
+    const movimientosCentimos =
+      saldosMovimientos.get(String(banco.id)) || 0
+
+    const saldoActualCentimos =
+      saldoInicialCentimos + movimientosCentimos
+
+    return {
+      ...banco,
+      saldo_actual: saldoActualCentimos / 100
+    }
+  })
 }
 
 // Crear un banco.
@@ -137,7 +183,9 @@ export async function eliminarBanco(id) {
   if (error) gestionarError(error)
 
   if (!data) {
-    throw new Error('No se ha encontrado el banco que quieres eliminar.')
+    throw new Error(
+      'No se ha encontrado el banco que quieres eliminar.'
+    )
   }
 
   return data

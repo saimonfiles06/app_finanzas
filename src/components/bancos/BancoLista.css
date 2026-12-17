@@ -74,18 +74,41 @@
 }
 
 .banco-tarjeta-datos h4 {
-  margin: 0 0 7px;
+  margin: 0 0 10px;
   color: #173f61;
   font-size: 16px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
+/* Saldo actual */
 .banco-tarjeta-saldo {
-  margin: 0 0 5px;
-  color: #456176;
-  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 500;
+}
+
+.banco-tarjeta-saldo strong {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.banco-tarjeta-saldo.positivo {
+  color: #15803d;
+}
+
+.banco-tarjeta-saldo.negativo {
+  color: #b91c1c;
+}
+
+/* Saldo inicial */
+.banco-tarjeta-saldo-inicial {
+  margin: 0 0 7px;
+  color: #8297a6;
+  font-size: 12px;
 }
 
 .banco-tarjeta-fecha {
@@ -119,6 +142,7 @@
   color: #c56a36;
 }
 
+/* Acciones */
 .banco-tarjeta-acciones {
   display: flex;
   align-items: center;
@@ -154,6 +178,7 @@
   background-color: #fbdede;
 }
 
+/* Estado sin bancos */
 .banco-lista-vacia {
   padding: 35px 20px;
   border: 1px dashed #cbdbe5;
@@ -175,6 +200,7 @@
   line-height: 1.5;
 }
 
+/* Responsive */
 @media (max-width: 600px) {
   .banco-tarjeta {
     align-items: flex-start;

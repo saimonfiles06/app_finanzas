@@ -1,6 +1,11 @@
 
 import './BancoLista.css'
 
+const formatoImporte = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR'
+})
+
 export default function BancoLista({
   bancos = [],
   onEditar,
@@ -28,67 +33,82 @@ export default function BancoLista({
       </div>
 
       <div className="banco-lista-elementos">
-        {bancos.map((banco) => (
-          <article className="banco-tarjeta" key={banco.id}>
-            <div className="banco-tarjeta-informacion">
-              <div className="banco-tarjeta-icono">
-                <span>€</span>
-              </div>
+        {bancos.map((banco) => {
+          const saldoActual = Number(banco.saldo_actual ?? banco.saldo_inicial)
 
-              <div className="banco-tarjeta-datos">
-                <h4>{banco.nombre}</h4>
+          return (
+            <article className="banco-tarjeta" key={banco.id}>
+              <div className="banco-tarjeta-informacion">
+                <div className="banco-tarjeta-icono">
+                  <span>€</span>
+                </div>
 
-                <p className="banco-tarjeta-saldo">
-                  Saldo inicial:{' '}
-                  {Number(banco.saldo_inicial).toLocaleString('es-ES', {
-                    style: 'currency',
-                    currency: 'EUR'
-                  })}
-                </p>
+                <div className="banco-tarjeta-datos">
+                  <h4>{banco.nombre}</h4>
 
-                <p className="banco-tarjeta-fecha">
-                  Desde: {new Date(
-                    `${banco.fecha_inicial}T00:00:00`
-                  ).toLocaleDateString('es-ES')}
-                </p>
+                  <p
+                    className={`banco-tarjeta-saldo ${
+                      saldoActual < 0 ? 'negativo' : 'positivo'
+                    }`}
+                  >
+                    Saldo actual:
+                    <strong>
+                      {formatoImporte.format(saldoActual)}
+                    </strong>
+                  </p>
 
-                <div className="banco-tarjeta-permisos">
-                  {banco.permite_ingresos && (
-                    <span className="banco-permiso ingreso">
-                      Ingresos
-                    </span>
-                  )}
+                  <p className="banco-tarjeta-saldo-inicial">
+                    Saldo inicial:{' '}
+                    {formatoImporte.format(
+                      Number(banco.saldo_inicial)
+                    )}
+                  </p>
 
-                  {banco.permite_gastos && (
-                    <span className="banco-permiso gasto">
-                      Gastos
-                    </span>
-                  )}
+                  <p className="banco-tarjeta-fecha">
+                    Desde:{' '}
+                    {new Date(
+                      `${banco.fecha_inicial}T00:00:00`
+                    ).toLocaleDateString('es-ES')}
+                  </p>
+
+                  <div className="banco-tarjeta-permisos">
+                    {banco.permite_ingresos && (
+                      <span className="banco-permiso ingreso">
+                        Ingresos
+                      </span>
+                    )}
+
+                    {banco.permite_gastos && (
+                      <span className="banco-permiso gasto">
+                        Gastos
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="banco-tarjeta-acciones">
-              <button
-                type="button"
-                className="banco-accion-editar"
-                onClick={() => onEditar(banco)}
-                aria-label={`Editar ${banco.nombre}`}
-              >
-                Editar
-              </button>
+              <div className="banco-tarjeta-acciones">
+                <button
+                  type="button"
+                  className="banco-accion-editar"
+                  onClick={() => onEditar(banco)}
+                  aria-label={`Editar ${banco.nombre}`}
+                >
+                  Editar
+                </button>
 
-              <button
-                type="button"
-                className="banco-accion-eliminar"
-                onClick={() => onEliminar(banco)}
-                aria-label={`Eliminar ${banco.nombre}`}
-              >
-                Eliminar
-              </button>
-            </div>
-          </article>
-        ))}
+                <button
+                  type="button"
+                  className="banco-accion-eliminar"
+                  onClick={() => onEliminar(banco)}
+                  aria-label={`Eliminar ${banco.nombre}`}
+                >
+                  Eliminar
+                </button>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </div>
   )

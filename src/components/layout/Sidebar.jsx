@@ -5,7 +5,7 @@ import "./Sidebar.css";
 const GRUPOS = [
   {
     titulo: "Día a día",
-    opciones: ["Resumen", "Ingresos y gastos", "Registro"],
+    opciones: ["Resumen", "Ingresos y gastos", "Historial"],
   },
   {
     titulo: "Planificación",

@@ -1,0 +1,115 @@
+
+.registro-formulario {
+  width: 100%;
+}
+
+.registro-formulario-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.registro-formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.registro-formulario-campo-completo {
+  grid-column: 1 / -1;
+}
+
+.registro-formulario-campo label {
+  color: #173f61;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.registro-formulario-campo input,
+.registro-formulario-campo select,
+.registro-formulario-campo textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce7ee;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #173f61;
+  font: inherit;
+  font-size: 14px;
+}
+
+.registro-formulario-campo input:focus,
+.registro-formulario-campo select:focus,
+.registro-formulario-campo textarea:focus {
+  outline: none;
+  border-color: #2aa8cb;
+  box-shadow: 0 0 0 3px rgb(42 168 203 / 12%);
+}
+
+.registro-formulario-campo small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.registro-formulario-estado {
+  color: #64748b;
+  padding: 20px 0;
+}
+
+.registro-formulario-error {
+  margin-top: 18px;
+  padding: 12px 16px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.registro-formulario-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.registro-formulario-acciones button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.registro-formulario-acciones button[type="button"] {
+  color: #173f61;
+  background: #e8eef3;
+}
+
+.registro-formulario-acciones button[type="submit"] {
+  color: #ffffff;
+  background: #1664c2;
+}
+
+.registro-formulario-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .registro-formulario-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .registro-formulario-campo-completo {
+    grid-column: auto;
+  }
+
+  .registro-formulario-acciones {
+    flex-direction: column-reverse;
+  }
+
+  .registro-formulario-acciones button {
+    width: 100%;
+  }
+}

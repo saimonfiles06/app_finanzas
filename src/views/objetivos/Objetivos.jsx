@@ -9,7 +9,8 @@ import {
 } from '../../services/objetivosService'
 
 import {
-  crearAportacion
+  crearAportacion,
+  listarAportaciones
 } from '../../services/aportacionesObjetivosService'
 
 import { listarBancos } from '../../services/bancosService'
@@ -17,12 +18,14 @@ import { listarBancos } from '../../services/bancosService'
 import ObjetivoFormulario from '../../components/objetivos/ObjetivoFormulario'
 import ObjetivoLista from '../../components/objetivos/ObjetivoLista'
 import AportacionFormulario from '../../components/objetivos/AportacionFormulario'
+import AportacionLista from '../../components/objetivos/AportacionLista'
 
 import './Objetivos.css'
 
 export default function Objetivos() {
   const [objetivos, setObjetivos] = useState([])
   const [bancos, setBancos] = useState([])
+  const [aportaciones, setAportaciones] = useState([])
   const [cargando, setCargando] = useState(true)
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
@@ -37,19 +40,25 @@ export default function Objetivos() {
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
 
-  // Cargar objetivos y bancos.
+  // Cargar objetivos, bancos y aportaciones.
   async function cargarDatos() {
     try {
       setCargando(true)
       setError('')
 
-      const [datosObjetivos, datosBancos] = await Promise.all([
+      const [
+        datosObjetivos,
+        datosBancos,
+        datosAportaciones
+      ] = await Promise.all([
         listarObjetivos(),
-        listarBancos()
+        listarBancos(),
+        listarAportaciones()
       ])
 
       setObjetivos(datosObjetivos)
       setBancos(datosBancos)
+      setAportaciones(datosAportaciones)
     } catch (err) {
       setError(err.message || 'No se han podido cargar los datos.')
     } finally {
@@ -252,12 +261,20 @@ export default function Objetivos() {
               Cargando objetivos...
             </p>
           ) : (
-            <ObjetivoLista
-              objetivos={objetivos}
-              onEditar={abrirEditarObjetivo}
-              onEliminar={solicitarEliminarObjetivo}
-              onAportar={abrirAportacion}
-            />
+            <>
+              <ObjetivoLista
+                objetivos={objetivos}
+                onEditar={abrirEditarObjetivo}
+                onEliminar={solicitarEliminarObjetivo}
+                onAportar={abrirAportacion}
+              />
+
+              <AportacionLista
+                aportaciones={aportaciones}
+                objetivos={objetivos}
+                bancos={bancos}
+              />
+            </>
           )}
         </>
       )}

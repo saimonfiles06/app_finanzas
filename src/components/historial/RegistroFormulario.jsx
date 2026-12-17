@@ -4,6 +4,15 @@ import { listarBancos } from '../../services/bancosService'
 import { listarCategorias } from '../../services/categoriasService'
 import './RegistroFormulario.css'
 
+const formatoImporte = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR'
+})
+
+function aCentimos(importe) {
+  return Math.round(Number(importe || 0) * 100)
+}
+
 export default function RegistroFormulario({
   registro = null,
   onGuardar,
@@ -27,7 +36,6 @@ export default function RegistroFormulario({
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
-  // Cargar bancos y categorías.
   useEffect(() => {
     let activa = true
 
@@ -63,7 +71,6 @@ export default function RegistroFormulario({
     }
   }, [])
 
-  // Cargar los datos del registro cuando se edita.
   useEffect(() => {
     if (registro) {
       setTipo(registro.tipo)
@@ -84,12 +91,10 @@ export default function RegistroFormulario({
     setError('')
   }, [registro])
 
-  // Filtrar categorías según el tipo seleccionado.
   const categoriasFiltradas = useMemo(() => {
     return categorias.filter((categoria) => categoria.tipo === tipo)
   }, [categorias, tipo])
 
-  // Filtrar bancos según las operaciones permitidas.
   const bancosFiltrados = useMemo(() => {
     return bancos.filter((banco) =>
       tipo === 'ingreso'
@@ -97,6 +102,45 @@ export default function RegistroFormulario({
         : banco.permite_gastos
     )
   }, [bancos, tipo])
+
+  const bancoSeleccionado = useMemo(() => {
+    return bancos.find(
+      (banco) => String(banco.id) === String(bancoId)
+    ) || null
+  }, [bancos, bancoId])
+
+  // Calcular el saldo disponible teniendo en cuenta
+  // el movimiento original cuando se está editando.
+  const saldoDisponibleCentimos = useMemo(() => {
+    if (!bancoSeleccionado) return 0
+
+    let saldo = aCentimos(bancoSeleccionado.saldo_actual)
+
+    if (
+      registro &&
+      String(registro.banco_id) === String(bancoSeleccionado.id)
+    ) {
+      const movimientoAnterior = aCentimos(registro.importe)
+
+      const importeAnteriorFirmado =
+        registro.tipo === 'ingreso'
+          ? movimientoAnterior
+          : -movimientoAnterior
+
+      saldo -= importeAnteriorFirmado
+    }
+
+    return saldo
+  }, [bancoSeleccionado, registro])
+
+  const importeCentimos = aCentimos(importe)
+
+  const saldoInsuficiente =
+    tipo === 'gasto' &&
+    importe.trim() !== '' &&
+    Number.isFinite(Number(importe)) &&
+    Number(importe) > 0 &&
+    importeCentimos > saldoDisponibleCentimos
 
   function handleCambiarTipo(nuevoTipo) {
     setTipo(nuevoTipo)
@@ -130,6 +174,13 @@ export default function RegistroFormulario({
 
     if (!fecha) {
       setError('Selecciona una fecha.')
+      return
+    }
+
+    if (saldoInsuficiente) {
+      setError(
+        'El saldo disponible de la cuenta no es suficiente para realizar este gasto.'
+      )
       return
     }
 
@@ -202,6 +253,36 @@ export default function RegistroFormulario({
           )}
         </div>
 
+        {bancoSeleccionado && (
+          <div className="registro-formulario-saldo">
+            <div>
+              <span>
+                {tipo === 'gasto'
+                  ? 'Saldo disponible para gastar'
+                  : 'Saldo actual de la cuenta'}
+              </span>
+
+              <strong
+                className={
+                  tipo === 'gasto' && saldoDisponibleCentimos < 0
+                    ? 'registro-formulario-saldo-negativo'
+                    : ''
+                }
+              >
+                {formatoImporte.format(
+                  saldoDisponibleCentimos / 100
+                )}
+              </strong>
+            </div>
+
+            <small>
+              {tipo === 'gasto'
+                ? 'El gasto no puede superar este importe.'
+                : 'El ingreso se añadirá al saldo de esta cuenta.'}
+            </small>
+          </div>
+        )}
+
         <div className="registro-formulario-campo">
           <label htmlFor="registro-categoria">Categoría</label>
 
@@ -243,6 +324,18 @@ export default function RegistroFormulario({
             disabled={guardando}
           />
         </div>
+
+        {saldoInsuficiente && (
+          <div className="registro-formulario-aviso-saldo">
+            <strong>Saldo insuficiente</strong>
+            <span>
+              El gasto supera el saldo disponible en{' '}
+              {formatoImporte.format(
+                (importeCentimos - saldoDisponibleCentimos) / 100
+              )}.
+            </span>
+          </div>
+        )}
 
         <div className="registro-formulario-campo">
           <label htmlFor="registro-fecha">Fecha</label>
@@ -294,7 +387,8 @@ export default function RegistroFormulario({
           disabled={
             guardando ||
             bancosFiltrados.length === 0 ||
-            categoriasFiltradas.length === 0
+            categoriasFiltradas.length === 0 ||
+            saldoInsuficiente
           }
         >
           {guardando

@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import {
   listarRegistros,
-  crearRegistro
+  crearRegistro,
+  actualizarRegistro
 } from '../../services/registrosService'
 import RegistroFormulario from '../../components/historial/RegistroFormulario'
 import './Historial.css'
@@ -19,11 +20,26 @@ function formatearFecha(fecha) {
   return `${dia}/${mes}/${anio}`
 }
 
+function ordenarRegistros(registros) {
+  return [...registros].sort((a, b) => {
+    const comparacionFecha = b.fecha.localeCompare(a.fecha)
+
+    if (comparacionFecha !== 0) {
+      return comparacionFecha
+    }
+
+    return (b.fecha_creacion || '').localeCompare(
+      a.fecha_creacion || ''
+    )
+  })
+}
+
 export default function Historial() {
   const [registros, setRegistros] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [registroEditando, setRegistroEditando] = useState(null)
 
   // Cargar los registros existentes.
   useEffect(() => {
@@ -57,25 +73,52 @@ export default function Historial() {
     }
   }, [])
 
-  // Guardar un nuevo ingreso o gasto.
-  async function handleGuardar(datos) {
-    const nuevoRegistro = await crearRegistro(datos)
+  // Abrir el formulario para crear un registro.
+  function abrirNuevoRegistro() {
+    setRegistroEditando(null)
+    setMostrarFormulario(true)
+    setError('')
+  }
 
-    setRegistros((actuales) => {
-      const actualizados = [...actuales, nuevoRegistro]
+  // Abrir el formulario para editar un registro.
+  function abrirEdicion(registro) {
+    setRegistroEditando(registro)
+    setMostrarFormulario(true)
+    setError('')
+  }
 
-      return actualizados.sort((a, b) => {
-        const comparacionFecha = b.fecha.localeCompare(a.fecha)
-
-        if (comparacionFecha !== 0) {
-          return comparacionFecha
-        }
-
-        return b.fecha_creacion.localeCompare(a.fecha_creacion)
-      })
-    })
-
+  // Cerrar el formulario.
+  function cerrarFormulario() {
     setMostrarFormulario(false)
+    setRegistroEditando(null)
+  }
+
+  // Crear o actualizar un registro.
+  async function handleGuardar(datos) {
+    if (registroEditando) {
+      const registroActualizado = await actualizarRegistro(
+        registroEditando.id,
+        datos
+      )
+
+      setRegistros((actuales) =>
+        ordenarRegistros(
+          actuales.map((registro) =>
+            registro.id === registroActualizado.id
+              ? registroActualizado
+              : registro
+          )
+        )
+      )
+    } else {
+      const nuevoRegistro = await crearRegistro(datos)
+
+      setRegistros((actuales) =>
+        ordenarRegistros([...actuales, nuevoRegistro])
+      )
+    }
+
+    cerrarFormulario()
     setError('')
   }
 
@@ -89,7 +132,7 @@ export default function Historial() {
         <button
           type="button"
           className="historial-boton-nuevo"
-          onClick={() => setMostrarFormulario(true)}
+          onClick={abrirNuevoRegistro}
         >
           + Nuevo registro
         </button>
@@ -123,6 +166,7 @@ export default function Historial() {
                 <th>Banco</th>
                 <th>Tipo</th>
                 <th>Importe</th>
+                <th>Acciones</th>
               </tr>
             </thead>
 
@@ -157,6 +201,17 @@ export default function Historial() {
                     {registro.tipo === 'gasto' ? '−' : '+'}
                     {formatoImporte.format(Number(registro.importe))}
                   </td>
+
+                  <td>
+                    <button
+                      type="button"
+                      className="historial-boton-editar"
+                      onClick={() => abrirEdicion(registro)}
+                      aria-label={`Editar registro ${registro.id}`}
+                    >
+                      Editar
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -169,7 +224,7 @@ export default function Historial() {
           className="historial-modal-fondo"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
-              setMostrarFormulario(false)
+              cerrarFormulario()
             }
           }}
         >
@@ -181,13 +236,13 @@ export default function Historial() {
           >
             <div className="historial-modal-cabecera">
               <h2 id="historial-modal-titulo">
-                Nuevo registro
+                {registroEditando ? 'Editar registro' : 'Nuevo registro'}
               </h2>
 
               <button
                 type="button"
                 className="historial-modal-cerrar"
-                onClick={() => setMostrarFormulario(false)}
+                onClick={cerrarFormulario}
                 aria-label="Cerrar formulario"
               >
                 ×
@@ -195,8 +250,9 @@ export default function Historial() {
             </div>
 
             <RegistroFormulario
+              registro={registroEditando}
               onGuardar={handleGuardar}
-              onCancelar={() => setMostrarFormulario(false)}
+              onCancelar={cerrarFormulario}
             />
           </div>
         </div>

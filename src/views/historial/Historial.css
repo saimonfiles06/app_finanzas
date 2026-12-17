@@ -181,6 +181,22 @@
   cursor: pointer;
 }
 
+.historial-boton-editar {
+  padding: 7px 12px;
+  color: #1664c2;
+  background: #eaf3ff;
+  border: 1px solid #c7ddf7;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.historial-boton-editar:hover {
+  background: #d7e9ff;
+}
+
 @media (max-width: 768px) {
   .historial-modal {
     padding: 20px;

@@ -8,6 +8,7 @@ import Historial from '../../views/historial/Historial'
 import Categorias from '../../views/categorias/Categorias'
 import Bancos from '../../views/bancos/Bancos'
 import Objetivos from '../../views/objetivos/Objetivos'
+import Inversiones from '../../views/inversiones/Inversiones'
 import Cuenta from '../../views/cuenta/Cuenta'
 
 import './Panel.css'
@@ -33,6 +34,8 @@ export default function Panel({ email }) {
         {seccion === 'Categorías' && <Categorias />}
 
         {seccion === 'Objetivos' && <Objetivos />}
+
+        {seccion === 'Inversiones' && <Inversiones />}
 
         {seccion === 'Cuenta' && <Cuenta email={email} />}
       </main>

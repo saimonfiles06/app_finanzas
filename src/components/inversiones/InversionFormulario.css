@@ -1,0 +1,142 @@
+
+.inversion-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.inversion-formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.inversion-formulario-campo label {
+  color: #173f61;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.inversion-formulario-campo input,
+.inversion-formulario-campo select,
+.inversion-formulario-campo textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid #dce7ee;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #173f61;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.inversion-formulario-campo textarea {
+  resize: vertical;
+}
+
+.inversion-formulario-campo input:focus,
+.inversion-formulario-campo select:focus,
+.inversion-formulario-campo textarea:focus {
+  border-color: #1d86c7;
+  box-shadow: 0 0 0 3px rgba(29, 134, 199, 0.12);
+}
+
+.inversion-formulario-campo input:disabled,
+.inversion-formulario-campo select:disabled,
+.inversion-formulario-campo textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inversion-saldo-disponible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background-color: #eaf5fb;
+  color: #456176;
+  font-size: 13px;
+}
+
+.inversion-saldo-disponible strong {
+  color: #1664c2;
+  font-size: 15px;
+}
+
+.inversion-formulario-ayuda {
+  color: #8297a6;
+  font-size: 12px;
+}
+
+.inversion-formulario-aviso {
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.inversion-formulario-error {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #f1c5c5;
+  border-radius: 8px;
+  background-color: #fff4f4;
+  color: #c0392b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.inversion-formulario-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.inversion-formulario-acciones button {
+  min-height: 42px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.inversion-formulario-cancelar {
+  background-color: #edf3f7;
+  color: #456176;
+}
+
+.inversion-formulario-cancelar:hover {
+  background-color: #dce7ee;
+}
+
+.inversion-formulario-guardar {
+  background-color: #1664c2;
+  color: #fff;
+}
+
+.inversion-formulario-guardar:hover {
+  background-color: #124f9a;
+}
+
+.inversion-formulario-acciones button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .inversion-formulario-acciones {
+    flex-direction: column-reverse;
+  }
+
+  .inversion-formulario-acciones button {
+    width: 100%;
+  }
+}

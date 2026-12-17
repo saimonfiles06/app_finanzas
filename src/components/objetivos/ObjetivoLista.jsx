@@ -15,7 +15,8 @@ function formatearFecha(fecha) {
 export default function ObjetivoLista({
   objetivos = [],
   onEditar,
-  onEliminar
+  onEliminar,
+  onAportar
 }) {
   if (objetivos.length === 0) {
     return (
@@ -40,7 +41,7 @@ export default function ObjetivoLista({
       </div>
 
       <div className="objetivo-lista-elementos">
-        {objetivos.map((objetivo) => {
+        {objetivos.map(objetivo => {
           const saldo = Number(objetivo.saldo_actual || 0)
           const cantidad = Number(objetivo.cantidad_objetivo || 0)
 
@@ -140,6 +141,15 @@ export default function ObjetivoLista({
               </div>
 
               <div className="objetivo-tarjeta-acciones">
+                <button
+                  type="button"
+                  className="objetivo-accion-aportar"
+                  onClick={() => onAportar(objetivo)}
+                  aria-label={`Aportar a ${objetivo.nombre}`}
+                >
+                  Aportar
+                </button>
+
                 <button
                   type="button"
                   className="objetivo-accion-editar"

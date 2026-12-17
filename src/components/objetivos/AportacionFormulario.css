@@ -1,0 +1,142 @@
+
+.aportacion-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.aportacion-formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.aportacion-formulario-campo label {
+  color: #173f61;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.aportacion-formulario-campo input,
+.aportacion-formulario-campo select,
+.aportacion-formulario-campo textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid #dce7ee;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #173f61;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.aportacion-formulario-campo textarea {
+  resize: vertical;
+}
+
+.aportacion-formulario-campo input:focus,
+.aportacion-formulario-campo select:focus,
+.aportacion-formulario-campo textarea:focus {
+  border-color: #1d86c7;
+  box-shadow: 0 0 0 3px rgba(29, 134, 199, 0.12);
+}
+
+.aportacion-formulario-campo input:disabled,
+.aportacion-formulario-campo select:disabled,
+.aportacion-formulario-campo textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.aportacion-saldo-disponible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background-color: #eaf5fb;
+  color: #456176;
+  font-size: 13px;
+}
+
+.aportacion-saldo-disponible strong {
+  color: #1664c2;
+  font-size: 15px;
+}
+
+.aportacion-formulario-ayuda {
+  color: #8297a6;
+  font-size: 12px;
+}
+
+.aportacion-formulario-aviso {
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.aportacion-formulario-error {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #f1c5c5;
+  border-radius: 8px;
+  background-color: #fff4f4;
+  color: #c0392b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.aportacion-formulario-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.aportacion-formulario-acciones button {
+  min-height: 42px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.aportacion-formulario-cancelar {
+  background-color: #edf3f7;
+  color: #456176;
+}
+
+.aportacion-formulario-cancelar:hover {
+  background-color: #dce7ee;
+}
+
+.aportacion-formulario-guardar {
+  background-color: #1664c2;
+  color: #fff;
+}
+
+.aportacion-formulario-guardar:hover {
+  background-color: #124f9a;
+}
+
+.aportacion-formulario-acciones button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .aportacion-formulario-acciones {
+    flex-direction: column-reverse;
+  }
+
+  .aportacion-formulario-acciones button {
+    width: 100%;
+  }
+}

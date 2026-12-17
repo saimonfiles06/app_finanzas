@@ -161,31 +161,43 @@
   cursor: not-allowed;
 }
 
-/* Responsive */
+.objetivos-cabecera-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.objetivos-boton-aportar {
+  flex-shrink: 0;
+  padding: 11px 17px;
+  border: 1px solid #1664c2;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #1664c2;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.objetivos-boton-aportar:hover:not(:disabled) {
+  background-color: #eaf5fb;
+}
+
+.objetivos-boton-aportar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 @media (max-width: 600px) {
-  .objetivos-cabecera {
-    align-items: flex-start;
+  .objetivos-cabecera-acciones {
+    width: 100%;
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .objetivos-boton-nuevo {
+  .objetivos-cabecera-acciones button {
     width: 100%;
-  }
-
-  .objetivos-formulario-contenedor {
-    padding: 17px;
-  }
-
-  .objetivos-modal-acciones {
-    flex-direction: column-reverse;
-  }
-
-  .objetivos-modal-acciones button {
-    width: 100%;
-  }
-
-  .objetivos-modal {
-    padding: 20px;
   }
 }

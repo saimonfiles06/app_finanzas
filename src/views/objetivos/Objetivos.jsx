@@ -8,17 +8,28 @@ import {
   eliminarObjetivo
 } from '../../services/objetivosService'
 
+import {
+  crearAportacion
+} from '../../services/aportacionesObjetivosService'
+
+import { listarBancos } from '../../services/bancosService'
+
 import ObjetivoFormulario from '../../components/objetivos/ObjetivoFormulario'
 import ObjetivoLista from '../../components/objetivos/ObjetivoLista'
+import AportacionFormulario from '../../components/objetivos/AportacionFormulario'
 
 import './Objetivos.css'
 
 export default function Objetivos() {
   const [objetivos, setObjetivos] = useState([])
+  const [bancos, setBancos] = useState([])
   const [cargando, setCargando] = useState(true)
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [objetivoEditar, setObjetivoEditar] = useState(null)
+
+  const [mostrarAportacion, setMostrarAportacion] = useState(false)
+  const [guardandoAportacion, setGuardandoAportacion] = useState(false)
 
   const [objetivoEliminar, setObjetivoEliminar] = useState(null)
   const [eliminando, setEliminando] = useState(false)
@@ -26,23 +37,28 @@ export default function Objetivos() {
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
 
-  // Cargar los objetivos del usuario.
-  async function cargarObjetivos() {
+  // Cargar objetivos y bancos.
+  async function cargarDatos() {
     try {
       setCargando(true)
       setError('')
 
-      const datos = await listarObjetivos()
-      setObjetivos(datos)
+      const [datosObjetivos, datosBancos] = await Promise.all([
+        listarObjetivos(),
+        listarBancos()
+      ])
+
+      setObjetivos(datosObjetivos)
+      setBancos(datosBancos)
     } catch (err) {
-      setError(err.message || 'No se han podido cargar los objetivos.')
+      setError(err.message || 'No se han podido cargar los datos.')
     } finally {
       setCargando(false)
     }
   }
 
   useEffect(() => {
-    cargarObjetivos()
+    cargarDatos()
   }, [])
 
   // Abrir el formulario para crear un objetivo.
@@ -66,7 +82,7 @@ export default function Objetivos() {
     })
   }
 
-  // Cerrar el formulario.
+  // Cerrar el formulario de objetivos.
   function cerrarFormulario() {
     setMostrarFormulario(false)
     setObjetivoEditar(null)
@@ -86,7 +102,45 @@ export default function Objetivos() {
     }
 
     cerrarFormulario()
-    await cargarObjetivos()
+    await cargarDatos()
+  }
+
+  // Abrir el formulario de aportaciones.
+  function abrirAportacion() {
+    setMensaje('')
+    setError('')
+    setMostrarAportacion(true)
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
+  }
+
+  // Cerrar el formulario de aportaciones.
+  function cerrarAportacion() {
+    if (guardandoAportacion) return
+
+    setMostrarAportacion(false)
+  }
+
+  // Registrar una aportación.
+  async function guardarAportacion(datos) {
+    try {
+      setGuardandoAportacion(true)
+      setError('')
+      setMensaje('')
+
+      await crearAportacion(datos)
+
+      setMostrarAportacion(false)
+      setMensaje('Aportación registrada correctamente.')
+
+      // Los triggers de Supabase actualizan los saldos.
+      await cargarDatos()
+    } finally {
+      setGuardandoAportacion(false)
+    }
   }
 
   // Solicitar confirmación antes de eliminar.
@@ -110,17 +164,15 @@ export default function Objetivos() {
         `El objetivo ${objetivoEliminar.nombre} se ha eliminado correctamente.`
       )
 
-      setObjetivos((actuales) =>
+      setObjetivos(actuales =>
         actuales.filter(
-          (objetivo) => objetivo.id !== objetivoEliminar.id
+          objetivo => objetivo.id !== objetivoEliminar.id
         )
       )
 
       setObjetivoEliminar(null)
     } catch (err) {
-      setError(
-        err.message || 'No se ha podido eliminar el objetivo.'
-      )
+      setError(err.message || 'No se ha podido eliminar el objetivo.')
     } finally {
       setEliminando(false)
     }
@@ -136,14 +188,25 @@ export default function Objetivos() {
           </p>
         </div>
 
-        {!mostrarFormulario && (
-          <button
-            type="button"
-            className="objetivos-boton-nuevo"
-            onClick={abrirNuevoObjetivo}
-          >
-            + Nuevo objetivo
-          </button>
+        {!mostrarFormulario && !mostrarAportacion && (
+          <div className="objetivos-cabecera-acciones">
+            <button
+              type="button"
+              className="objetivos-boton-aportar"
+              onClick={abrirAportacion}
+              disabled={objetivos.length === 0}
+            >
+              + Nueva aportación
+            </button>
+
+            <button
+              type="button"
+              className="objetivos-boton-nuevo"
+              onClick={abrirNuevoObjetivo}
+            >
+              + Nuevo objetivo
+            </button>
+          </div>
         )}
       </div>
 
@@ -171,6 +234,17 @@ export default function Objetivos() {
             onCancelar={cerrarFormulario}
           />
         </div>
+      ) : mostrarAportacion ? (
+        <div className="objetivos-formulario-contenedor">
+          <h3>Nueva aportación</h3>
+
+          <AportacionFormulario
+            objetivos={objetivos}
+            bancos={bancos}
+            onGuardar={guardarAportacion}
+            onCancelar={cerrarAportacion}
+          />
+        </div>
       ) : (
         <>
           {cargando ? (
@@ -182,6 +256,7 @@ export default function Objetivos() {
               objetivos={objetivos}
               onEditar={abrirEditarObjetivo}
               onEliminar={solicitarEliminarObjetivo}
+              onAportar={abrirAportacion}
             />
           )}
         </>
@@ -190,7 +265,7 @@ export default function Objetivos() {
       {objetivoEliminar && (
         <div
           className="objetivos-modal-fondo"
-          onMouseDown={(e) => {
+          onMouseDown={e => {
             if (
               e.target === e.currentTarget &&
               !eliminando

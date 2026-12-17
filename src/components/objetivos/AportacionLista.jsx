@@ -15,7 +15,9 @@ function formatearFecha(fecha) {
 export default function AportacionLista({
   aportaciones = [],
   objetivos = [],
-  bancos = []
+  bancos = [],
+  onEditar,
+  onEliminar
 }) {
   function obtenerNombreObjetivo(id) {
     const objetivo = objetivos.find(
@@ -38,7 +40,9 @@ export default function AportacionLista({
       <div className="aportaciones-lista-cabecera">
         <div>
           <h3>Historial de aportaciones</h3>
-          <p>Consulta los movimientos que has realizado hacia tus objetivos.</p>
+          <p>
+            Consulta y gestiona las aportaciones realizadas a tus objetivos.
+          </p>
         </div>
 
         <span>
@@ -83,12 +87,36 @@ export default function AportacionLista({
                 </div>
               </div>
 
-              <div className="aportacion-tarjeta-datos">
-                <strong>
-                  {formatoImporte.format(Number(aportacion.importe))}
-                </strong>
+              <div className="aportacion-tarjeta-final">
+                <div className="aportacion-tarjeta-datos">
+                  <strong>
+                    {formatoImporte.format(Number(aportacion.importe))}
+                  </strong>
 
-                <span>{formatearFecha(aportacion.fecha)}</span>
+                  <span>{formatearFecha(aportacion.fecha)}</span>
+                </div>
+
+                <div className="aportacion-tarjeta-acciones">
+                  <button
+                    type="button"
+                    className="aportacion-accion-editar"
+                    onClick={() => onEditar(aportacion)}
+                    aria-label="Editar aportación"
+                    title="Editar aportación"
+                  >
+                    <span>✎</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="aportacion-accion-eliminar"
+                    onClick={() => onEliminar(aportacion)}
+                    aria-label="Eliminar aportación"
+                    title="Eliminar aportación"
+                  >
+                    <span>×</span>
+                  </button>
+                </div>
               </div>
             </article>
           ))}

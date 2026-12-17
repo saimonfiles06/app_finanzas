@@ -10,7 +10,9 @@ import {
 
 import {
   crearAportacion,
-  listarAportaciones
+  listarAportaciones,
+  actualizarAportacion,
+  eliminarAportacion
 } from '../../services/aportacionesObjetivosService'
 
 import { listarBancos } from '../../services/bancosService'
@@ -32,10 +34,14 @@ export default function Objetivos() {
   const [objetivoEditar, setObjetivoEditar] = useState(null)
 
   const [mostrarAportacion, setMostrarAportacion] = useState(false)
+  const [aportacionEditar, setAportacionEditar] = useState(null)
   const [guardandoAportacion, setGuardandoAportacion] = useState(false)
 
   const [objetivoEliminar, setObjetivoEliminar] = useState(null)
+  const [aportacionEliminar, setAportacionEliminar] = useState(null)
+
   const [eliminando, setEliminando] = useState(false)
+  const [eliminandoAportacion, setEliminandoAportacion] = useState(false)
 
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
@@ -114,8 +120,22 @@ export default function Objetivos() {
     await cargarDatos()
   }
 
-  // Abrir el formulario de aportaciones.
+  // Abrir el formulario para una nueva aportación.
   function abrirAportacion() {
+    setAportacionEditar(null)
+    setMensaje('')
+    setError('')
+    setMostrarAportacion(true)
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
+  }
+
+  // Abrir el formulario para editar una aportación.
+  function abrirEditarAportacion(aportacion) {
+    setAportacionEditar(aportacion)
     setMensaje('')
     setError('')
     setMostrarAportacion(true)
@@ -131,35 +151,42 @@ export default function Objetivos() {
     if (guardandoAportacion) return
 
     setMostrarAportacion(false)
+    setAportacionEditar(null)
   }
 
-  // Registrar una aportación.
+  // Crear o actualizar una aportación.
   async function guardarAportacion(datos) {
     try {
       setGuardandoAportacion(true)
       setError('')
       setMensaje('')
 
-      await crearAportacion(datos)
+      if (aportacionEditar) {
+        await actualizarAportacion(aportacionEditar.id, datos)
+        setMensaje('Aportación actualizada correctamente.')
+      } else {
+        await crearAportacion(datos)
+        setMensaje('Aportación registrada correctamente.')
+      }
 
       setMostrarAportacion(false)
-      setMensaje('Aportación registrada correctamente.')
+      setAportacionEditar(null)
 
-      // Los triggers de Supabase actualizan los saldos.
+      // Supabase sincroniza los saldos mediante sus triggers.
       await cargarDatos()
     } finally {
       setGuardandoAportacion(false)
     }
   }
 
-  // Solicitar confirmación antes de eliminar.
+  // Solicitar confirmación antes de eliminar un objetivo.
   function solicitarEliminarObjetivo(objetivo) {
     setObjetivoEliminar(objetivo)
     setMensaje('')
     setError('')
   }
 
-  // Confirmar eliminación.
+  // Confirmar eliminación de un objetivo.
   async function confirmarEliminarObjetivo() {
     if (!objetivoEliminar || eliminando) return
 
@@ -184,6 +211,36 @@ export default function Objetivos() {
       setError(err.message || 'No se ha podido eliminar el objetivo.')
     } finally {
       setEliminando(false)
+    }
+  }
+
+  // Solicitar confirmación antes de eliminar una aportación.
+  function solicitarEliminarAportacion(aportacion) {
+    setAportacionEliminar(aportacion)
+    setMensaje('')
+    setError('')
+  }
+
+  // Confirmar eliminación de una aportación.
+  async function confirmarEliminarAportacion() {
+    if (!aportacionEliminar || eliminandoAportacion) return
+
+    try {
+      setEliminandoAportacion(true)
+      setError('')
+      setMensaje('')
+
+      await eliminarAportacion(aportacionEliminar.id)
+
+      setMensaje('Aportación eliminada correctamente.')
+      setAportacionEliminar(null)
+
+      // El trigger devuelve el dinero al banco y actualiza el objetivo.
+      await cargarDatos()
+    } catch (err) {
+      setError(err.message || 'No se ha podido eliminar la aportación.')
+    } finally {
+      setEliminandoAportacion(false)
     }
   }
 
@@ -225,7 +282,7 @@ export default function Objetivos() {
         </div>
       )}
 
-      {error && !objetivoEliminar && (
+      {error && !objetivoEliminar && !aportacionEliminar && (
         <div className="objetivos-mensaje-error" role="alert">
           {error}
         </div>
@@ -245,9 +302,12 @@ export default function Objetivos() {
         </div>
       ) : mostrarAportacion ? (
         <div className="objetivos-formulario-contenedor">
-          <h3>Nueva aportación</h3>
+          <h3>
+            {aportacionEditar ? 'Editar aportación' : 'Nueva aportación'}
+          </h3>
 
           <AportacionFormulario
+            aportacion={aportacionEditar}
             objetivos={objetivos}
             bancos={bancos}
             onGuardar={guardarAportacion}
@@ -273,12 +333,15 @@ export default function Objetivos() {
                 aportaciones={aportaciones}
                 objetivos={objetivos}
                 bancos={bancos}
+                onEditar={abrirEditarAportacion}
+                onEliminar={solicitarEliminarAportacion}
               />
             </>
           )}
         </>
       )}
 
+      {/* Confirmación para eliminar un objetivo */}
       {objetivoEliminar && (
         <div
           className="objetivos-modal-fondo"
@@ -338,6 +401,80 @@ export default function Objetivos() {
                 disabled={eliminando}
               >
                 {eliminando ? 'Eliminando...' : 'Eliminar objetivo'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Confirmación para eliminar una aportación */}
+      {aportacionEliminar && (
+        <div
+          className="objetivos-modal-fondo"
+          onMouseDown={e => {
+            if (
+              e.target === e.currentTarget &&
+              !eliminandoAportacion
+            ) {
+              setAportacionEliminar(null)
+              setError('')
+            }
+          }}
+        >
+          <section
+            className="objetivos-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="aportacion-modal-titulo"
+          >
+            <h3 id="aportacion-modal-titulo">
+              Eliminar aportación
+            </h3>
+
+            <p>
+              ¿Estás seguro de que quieres eliminar esta aportación de{' '}
+              <strong>
+                {new Intl.NumberFormat('es-ES', {
+                  style: 'currency',
+                  currency: 'EUR'
+                }).format(Number(aportacionEliminar.importe))}
+              </strong>?
+            </p>
+
+            <p className="objetivos-modal-aviso">
+              El importe se devolverá al saldo del banco de origen y se
+              descontará del saldo acumulado del objetivo. Esta acción
+              no se puede deshacer.
+            </p>
+
+            {error && (
+              <div className="objetivos-mensaje-error" role="alert">
+                {error}
+              </div>
+            )}
+
+            <div className="objetivos-modal-acciones">
+              <button
+                type="button"
+                className="objetivos-modal-cancelar"
+                onClick={() => {
+                  setAportacionEliminar(null)
+                  setError('')
+                }}
+                disabled={eliminandoAportacion}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="objetivos-modal-confirmar"
+                onClick={confirmarEliminarAportacion}
+                disabled={eliminandoAportacion}
+              >
+                {eliminandoAportacion
+                  ? 'Eliminando...'
+                  : 'Eliminar aportación'}
               </button>
             </div>
           </section>

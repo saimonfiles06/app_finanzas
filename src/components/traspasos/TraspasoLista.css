@@ -1,0 +1,180 @@
+
+.traspaso-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.traspaso-lista-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.traspaso-lista-cabecera h3 {
+  margin: 0;
+  color: #173f61;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.traspaso-lista-cabecera span {
+  color: #71899b;
+  font-size: 13px;
+}
+
+.traspaso-lista-elementos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.traspaso-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #dce7ee;
+  border-radius: 10px;
+  background-color: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.traspaso-tarjeta:hover {
+  border-color: #b7d5e8;
+  box-shadow: 0 3px 12px rgba(23, 63, 97, 0.06);
+}
+
+.traspaso-tarjeta-informacion {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.traspaso-tarjeta-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: #eaf5fb;
+  color: #1664c2;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.traspaso-tarjeta-datos {
+  min-width: 0;
+}
+
+.traspaso-tarjeta-bancos {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.traspaso-tarjeta-bancos > div {
+  min-width: 0;
+}
+
+.traspaso-etiqueta {
+  display: block;
+  margin-bottom: 4px;
+  color: #8297a6;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.traspaso-tarjeta-bancos h4 {
+  margin: 0;
+  color: #173f61;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.traspaso-flecha {
+  flex-shrink: 0;
+  color: #1d86c7;
+  font-size: 20px;
+}
+
+.traspaso-tarjeta-fecha {
+  margin: 10px 0 0;
+  color: #8297a6;
+  font-size: 12px;
+}
+
+.traspaso-tarjeta-descripcion {
+  margin: 7px 0 0;
+  color: #456176;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.traspaso-tarjeta-importe {
+  flex-shrink: 0;
+  color: #173f61;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Estado sin traspasos */
+
+.traspaso-lista-vacia {
+  padding: 35px 20px;
+  border: 1px dashed #cbdbe5;
+  border-radius: 10px;
+  background-color: #f8fbfd;
+  text-align: center;
+}
+
+.traspaso-lista-vacia h3 {
+  margin: 0 0 8px;
+  color: #173f61;
+  font-size: 16px;
+}
+
+.traspaso-lista-vacia p {
+  margin: 0;
+  color: #71899b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .traspaso-tarjeta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .traspaso-tarjeta-informacion {
+    width: 100%;
+  }
+
+  .traspaso-tarjeta-importe {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 400px) {
+  .traspaso-tarjeta-bancos {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .traspaso-flecha {
+    transform: rotate(90deg);
+  }
+}

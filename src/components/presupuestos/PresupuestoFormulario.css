@@ -1,0 +1,112 @@
+
+.presupuesto-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.presupuesto-formulario-cabecera h2 {
+  margin: 0;
+  color: var(--color-texto);
+  font-size: 1.1rem;
+}
+
+.presupuesto-formulario-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.presupuesto-formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.presupuesto-formulario-campo label {
+  color: var(--color-texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.presupuesto-formulario-campo input,
+.presupuesto-formulario-campo select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.presupuesto-formulario-campo input:focus,
+.presupuesto-formulario-campo select:focus {
+  outline: none;
+  border-color: #1d86c7;
+  box-shadow: 0 0 0 3px rgba(29, 134, 199, 0.12);
+}
+
+.presupuesto-formulario-ayuda {
+  color: #718797;
+  font-size: 0.8rem;
+}
+
+.presupuesto-formulario-error {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #f1c5c5;
+  border-radius: 8px;
+  background: #fff4f4;
+  color: #c0392b;
+  font-size: 0.875rem;
+}
+
+.presupuesto-formulario-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.presupuesto-formulario-guardar,
+.presupuesto-formulario-cancelar {
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.presupuesto-formulario-guardar {
+  border: none;
+  background: #1664c2;
+  color: #fff;
+}
+
+.presupuesto-formulario-guardar:hover {
+  background: #124f9a;
+}
+
+.presupuesto-formulario-cancelar {
+  border: 1px solid var(--color-borde);
+  background: transparent;
+  color: var(--color-texto);
+}
+
+.presupuesto-formulario button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .presupuesto-formulario-acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .presupuesto-formulario-acciones button {
+    width: 100%;
+  }
+}

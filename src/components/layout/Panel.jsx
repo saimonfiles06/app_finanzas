@@ -5,6 +5,7 @@ import Sidebar from './Sidebar'
 import { supabase } from '../../lib/supabase'
 
 import Historial from '../../views/historial/Historial'
+import Presupuestos from '../../views/presupuestos/Presupuestos'
 import Categorias from '../../views/categorias/Categorias'
 import Bancos from '../../views/bancos/Bancos'
 import Objetivos from '../../views/objetivos/Objetivos'
@@ -23,20 +24,14 @@ export default function Panel({ email }) {
         onCambiarSeccion={setSeccion}
         onCerrarSesion={() => supabase.auth.signOut()}
       />
-
       <main className="panel-contenido">
         <h1>{seccion}</h1>
-
         {seccion === 'Historial' && <Historial />}
-
-        {seccion === 'Bancos' && <Bancos />}
-
+        {seccion === 'Presupuestos' && <Presupuestos />}
         {seccion === 'Categorías' && <Categorias />}
-
+        {seccion === 'Bancos' && <Bancos />}
         {seccion === 'Objetivos' && <Objetivos />}
-
         {seccion === 'Inversiones' && <Inversiones />}
-
         {seccion === 'Cuenta' && <Cuenta email={email} />}
       </main>
     </div>

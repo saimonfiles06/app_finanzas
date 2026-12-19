@@ -230,6 +230,7 @@ async function calcularPatrimonio() {
       supabase
         .from('bancos')
         .select('id, saldo_inicial')
+        .eq('eliminado', false)
         .order('id', { ascending: true })
     ),
 
@@ -268,8 +269,7 @@ async function calcularPatrimonio() {
     )
   })
 
-  // Se incluyen también los bancos eliminados lógicamente:
-  // sus saldos siguen formando parte del patrimonio.
+  // Solo se contabilizan los bancos activos.
   const saldoBancosCentimos = bancos.reduce((total, banco) => {
     const saldoInicial = aCentimos(banco.saldo_inicial)
     const movimientosBanco =

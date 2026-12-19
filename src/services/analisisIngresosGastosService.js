@@ -1,7 +1,10 @@
 
 import { supabase } from '../lib/supabase'
 
+const TAMANO_PAGINA = 1000
+
 const CAMPOS_ANALISIS = `
+  id,
   importe,
   tipo,
   fecha,
@@ -18,23 +21,50 @@ function gestionarError(error) {
   )
 }
 
+// Recuperar todos los resultados, evitando el límite de 1000 filas.
+async function consultarTodasLasFilas(consulta) {
+  let resultados = []
+  let desde = 0
+
+  while (true) {
+    const { data, error } = await consulta.range(
+      desde,
+      desde + TAMANO_PAGINA - 1
+    )
+
+    if (error) gestionarError(error)
+
+    resultados = resultados.concat(data || [])
+
+    if (!data || data.length < TAMANO_PAGINA) {
+      break
+    }
+
+    desde += TAMANO_PAGINA
+  }
+
+  return resultados
+}
+
 // Obtener los periodos que tienen ingresos o gastos.
 export async function listarPeriodosIngresosGastos() {
-  const { data, error } = await supabase
+  const consulta = supabase
     .from('registros')
-    .select('fecha')
+    .select('id, fecha')
     .in('tipo', ['ingreso', 'gasto'])
-    .order('fecha', { ascending: false })
+    .order('id', { ascending: true })
 
-  if (error) gestionarError(error)
+  const registros = await consultarTodasLasFilas(consulta)
 
   const meses = [
-    ...new Set(data.map(registro => registro.fecha.slice(0, 7)))
-  ]
+    ...new Set(
+      registros.map(registro => registro.fecha.slice(0, 7))
+    )
+  ].sort((a, b) => b.localeCompare(a))
 
   const anios = [
     ...new Set(meses.map(mes => mes.slice(0, 4)))
-  ]
+  ].sort((a, b) => b.localeCompare(a))
 
   return { meses, anios }
 }
@@ -59,9 +89,13 @@ function obtenerFechasPeriodo(rango, periodo) {
   const inicioAnterior = new Date(inicio)
 
   if (rango === 'mensual') {
-    inicioAnterior.setUTCMonth(inicioAnterior.getUTCMonth() - 1)
+    inicioAnterior.setUTCMonth(
+      inicioAnterior.getUTCMonth() - 1
+    )
   } else {
-    inicioAnterior.setUTCFullYear(inicioAnterior.getUTCFullYear() - 1)
+    inicioAnterior.setUTCFullYear(
+      inicioAnterior.getUTCFullYear() - 1
+    )
   }
 
   return {
@@ -91,21 +125,31 @@ function calcularResumen(registros, dias) {
     if (registro.tipo === 'ingreso') {
       ingresosCentimos += importe
 
+      const id = registro.categoria_id ?? 'sin-categoria'
       const nombre = registro.categoria?.nombre || 'Sin categoría'
-      categoriasIngresos.set(
+      const categoria = categoriasIngresos.get(id) || {
+        id,
         nombre,
-        (categoriasIngresos.get(nombre) || 0) + importe
-      )
+        importeCentimos: 0
+      }
+
+      categoria.importeCentimos += importe
+      categoriasIngresos.set(id, categoria)
     }
 
     if (registro.tipo === 'gasto') {
       gastosCentimos += importe
 
+      const id = registro.categoria_id ?? 'sin-categoria'
       const nombre = registro.categoria?.nombre || 'Sin categoría'
-      categoriasGastos.set(
+      const categoria = categoriasGastos.get(id) || {
+        id,
         nombre,
-        (categoriasGastos.get(nombre) || 0) + importe
-      )
+        importeCentimos: 0
+      }
+
+      categoria.importeCentimos += importe
+      categoriasGastos.set(id, categoria)
     }
   })
 
@@ -113,12 +157,13 @@ function calcularResumen(registros, dias) {
   const gastos = gastosCentimos / 100
 
   function convertirCategorias(categorias, totalCentimos) {
-    return [...categorias.entries()]
-      .map(([nombre, importeCentimos]) => ({
-        nombre,
-        importe: importeCentimos / 100,
+    return [...categorias.values()]
+      .map(categoria => ({
+        id: categoria.id,
+        nombre: categoria.nombre,
+        importe: categoria.importeCentimos / 100,
         porcentaje: totalCentimos > 0
-          ? importeCentimos / totalCentimos * 100
+          ? categoria.importeCentimos / totalCentimos * 100
           : 0
       }))
       .sort((a, b) => b.importe - a.importe)
@@ -129,8 +174,9 @@ function calcularResumen(registros, dias) {
     gastos,
     balance: (ingresosCentimos - gastosCentimos) / 100,
     tasaAhorro: ingresosCentimos > 0
-      ? (ingresosCentimos - gastosCentimos) / ingresosCentimos * 100
-      : 0,
+      ? (ingresosCentimos - gastosCentimos) /
+        ingresosCentimos * 100
+      : null,
     mediaDiariaIngresos: dias > 0 ? ingresos / dias : 0,
     mediaDiariaGastos: dias > 0 ? gastos / dias : 0,
     categoriasIngresos: convertirCategorias(
@@ -164,16 +210,13 @@ async function consultarRegistros(inicio, fin, bancoId) {
     .in('tipo', ['ingreso', 'gasto'])
     .gte('fecha', inicio)
     .lt('fecha', fin)
+    .order('id', { ascending: true })
 
   if (bancoId !== null && bancoId !== undefined && bancoId !== '') {
     consulta = consulta.eq('banco_id', bancoId)
   }
 
-  const { data, error } = await consulta
-
-  if (error) gestionarError(error)
-
-  return data || []
+  return consultarTodasLasFilas(consulta)
 }
 
 // Obtener todo el análisis de ingresos y gastos.
@@ -224,6 +267,7 @@ export async function obtenerAnalisisIngresosGastos({
   ])
 
   const actual = calcularResumen(registrosActuales, dias)
+
   const anterior = calcularResumen(
     registrosAnteriores,
     dias
@@ -232,9 +276,18 @@ export async function obtenerAnalisisIngresosGastos({
   return {
     ...actual,
     variaciones: {
-      ingresos: calcularVariacion(actual.ingresos, anterior.ingresos),
-      gastos: calcularVariacion(actual.gastos, anterior.gastos),
-      balance: calcularVariacion(actual.balance, anterior.balance)
+      ingresos: calcularVariacion(
+        actual.ingresos,
+        anterior.ingresos
+      ),
+      gastos: calcularVariacion(
+        actual.gastos,
+        anterior.gastos
+      ),
+      balance: calcularVariacion(
+        actual.balance,
+        anterior.balance
+      )
     }
   }
 }

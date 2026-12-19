@@ -1,5 +1,7 @@
 
 .resumen-seccion-graficos {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
 }
 
@@ -29,7 +31,9 @@
 }
 
 .resumen-grafico-contenido {
+  position: relative;
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -37,9 +41,10 @@
 .resumen-grafico-svg {
   display: block;
   width: 100%;
-  min-width: 580px;
+  min-width: 620px;
   height: auto;
   overflow: visible;
+  touch-action: pan-x;
 }
 
 .resumen-grafico-cuadricula {
@@ -47,44 +52,30 @@
   stroke-width: 1;
 }
 
-.resumen-grafico-cero {
-  stroke: #94a3b8;
+.resumen-grafico-eje-cero {
+  stroke: #64748b;
   stroke-width: 1.5;
-  stroke-dasharray: 4 3;
+  stroke-dasharray: 5 4;
 }
 
 .resumen-grafico-eje {
   fill: #718096;
   font-size: 11px;
-}
-
-.resumen-barra-ingresos {
-  fill: #2e9b61;
-}
-
-.resumen-barra-gastos {
-  fill: #d65b5b;
-}
-
-.resumen-barra-positivo {
-  fill: #2e9b61;
-}
-
-.resumen-barra-negativo {
-  fill: #d65b5b;
+  font-family: system-ui, sans-serif;
 }
 
 .resumen-grafico-leyenda {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 22px;
 }
 
 .resumen-grafico-leyenda span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: #64748b;
   font-size: 12px;
 }
@@ -93,25 +84,56 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  flex: 0 0 10px;
+  border-radius: 50%;
 }
 
-.resumen-leyenda-ingresos,
-.resumen-leyenda-positivo {
-  background: #2e9b61;
+.resumen-grafico-tooltip {
+  position: absolute;
+  z-index: 3;
+  min-width: 190px;
+  max-width: 225px;
+  padding: 10px 12px;
+  border: 1px solid #dce7ee;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(23 32 51 / 16%);
+  color: #173f61;
+  font-size: 12px;
+  line-height: 1.6;
+  pointer-events: none;
 }
 
-.resumen-leyenda-gastos,
-.resumen-leyenda-negativo {
-  background: #d65b5b;
+.resumen-grafico-tooltip strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.resumen-grafico-tooltip-linea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.resumen-grafico-tooltip-linea i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
 }
 
 @media (max-width: 650px) {
   .resumen-grafico {
-    padding: 16px;
+    padding: 16px 12px;
   }
 
   .resumen-grafico-svg {
-    min-width: 560px;
+    min-width: 620px;
+  }
+
+  .resumen-grafico-leyenda {
+    gap: 14px;
   }
 }

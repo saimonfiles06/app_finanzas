@@ -1,12 +1,15 @@
+
+import { useState } from 'react'
 import './ResumenGraficos.css'
+
 const ANCHO = 760
-const ALTO = 270
+const ALTO = 300
 
 const MARGEN = {
-  superior: 20,
-  inferior: 42,
-  izquierdo: 65,
-  derecho: 15
+  superior: 22,
+  inferior: 44,
+  izquierdo: 68,
+  derecho: 16
 }
 
 const formatoEuro = new Intl.NumberFormat('es-ES', {
@@ -27,34 +30,221 @@ function obtenerGeometria() {
 }
 
 function obtenerEtiqueta(dato, indice, total) {
-  if (total <= 12 || indice % 5 === 0 || indice === total - 1) {
+  if (
+    total <= 12
+    || indice % Math.ceil(total / 10) === 0
+    || indice === total - 1
+  ) {
     return dato.etiqueta
   }
 
   return ''
 }
 
-function GraficoComparativo({
+function obtenerPuntos(datos, obtenerY) {
+  const { ancho } = obtenerGeometria()
+
+  return datos.map((dato, indice) => ({
+    x: MARGEN.izquierdo + (
+      datos.length === 1
+        ? ancho / 2
+        : ancho * indice / (datos.length - 1)
+    ),
+    y: obtenerY(dato),
+    dato
+  }))
+}
+
+function crearRutaLinea(puntos) {
+  return puntos
+    .map((punto, indice) => (
+      `${indice === 0 ? 'M' : 'L'} ${punto.x} ${punto.y}`
+    ))
+    .join(' ')
+}
+
+function crearRutaArea(puntos, lineaBase) {
+  if (puntos.length === 0) return ''
+
+  return [
+    `M ${puntos[0].x} ${lineaBase}`,
+    ...puntos.map(punto => `L ${punto.x} ${punto.y}`),
+    `L ${puntos[puntos.length - 1].x} ${lineaBase}`,
+    'Z'
+  ].join(' ')
+}
+
+function TooltipGrafico({ datos, posicion, tipo, series }) {
+  if (posicion.indice === null) return null
+
+  const dato = datos[posicion.indice]
+
+  if (!dato) return null
+
+  const valores = tipo === 'balance'
+    ? [{
+        nombre: 'Balance',
+        valor: dato.balance,
+        color: '#2563eb'
+      }]
+    : series.map(serie => ({
+        nombre: serie.nombre,
+        valor: dato[serie.clave] || 0,
+        color: serie.color
+      }))
+
+  return (
+    <div
+      className="resumen-grafico-tooltip"
+      style={{
+        left: posicion.x,
+        top: posicion.y
+      }}
+      role="status"
+    >
+      <strong>{dato.etiqueta}</strong>
+
+      {valores.map(valor => (
+        <div
+          className="resumen-grafico-tooltip-linea"
+          key={valor.nombre}
+        >
+          <i
+            style={{ backgroundColor: valor.color }}
+            aria-hidden="true"
+          />
+          <span>
+            {valor.nombre}: {formatoEuro.format(valor.valor || 0)}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function GraficoAreas({
   titulo,
   descripcion,
   datos,
-  serieA,
-  serieB
+  series,
+  tipo = 'comparativo'
 }) {
+  const [posicion, setPosicion] = useState({
+    indice: null,
+    x: 0,
+    y: 0
+  })
+
   const { ancho, alto } = obtenerGeometria()
+  const esBalance = tipo === 'balance'
+
+  if (!datos || datos.length === 0) return null
+
+  const valoresBalance = datos.map(dato => Number(dato.balance) || 0)
 
   const maximo = Math.max(
     1,
-    ...datos.flatMap(dato => [
-      dato[serieA.clave],
-      dato[serieB.clave]
-    ])
-  )
+    ...datos.flatMap(dato => (
+      esBalance
+        ? [Math.abs(Number(dato.balance) || 0)]
+        : series.map(serie => Number(dato[serie.clave]) || 0)
+    ))
+  ) * 1.1
 
-  const espacio = ancho / Math.max(datos.length, 1)
-  const anchoBarra = Math.max(3, Math.min(18, espacio * 0.28))
+  const minimo = esBalance ? -maximo : 0
+  const maximoEscala = maximo
 
-  const niveles = [0, 0.25, 0.5, 0.75, 1]
+  const obtenerY = valor => {
+    if (esBalance) {
+      return MARGEN.superior
+        + ((maximoEscala - valor) / (maximoEscala - minimo)) * alto
+    }
+
+    return MARGEN.superior + alto - (valor / maximo) * alto
+  }
+
+  const yBase = esBalance
+    ? obtenerY(0)
+    : MARGEN.superior + alto
+
+  const seriesPreparadas = esBalance
+    ? [{
+        clave: 'balance',
+        nombre: 'Balance',
+        color: '#2563eb',
+        relleno: 'rgba(37, 99, 235, 0.18)'
+      }]
+    : series
+
+  const puntosSeries = seriesPreparadas.map(serie => {
+    const puntos = obtenerPuntos(
+      datos,
+      dato => obtenerY(Number(dato[serie.clave]) || 0)
+    )
+
+    return {
+      ...serie,
+      puntos,
+      rutaLinea: crearRutaLinea(puntos),
+      rutaArea: crearRutaArea(puntos, yBase)
+    }
+  })
+
+  function mostrarTooltip(evento) {
+    const svg = evento.currentTarget.querySelector('svg')
+    const contenedor = evento.currentTarget
+
+    if (!svg || datos.length === 0) return
+
+    const rectSvg = svg.getBoundingClientRect()
+    const rectContenedor = contenedor.getBoundingClientRect()
+
+    const escalaX = ANCHO / rectSvg.width
+    const xSvg = (evento.clientX - rectSvg.left) * escalaX
+
+    const inicio = MARGEN.izquierdo
+    const final = ANCHO - MARGEN.derecho
+
+    const proporcion = Math.max(
+      0,
+      Math.min(1, (xSvg - inicio) / (final - inicio))
+    )
+
+    const indice = datos.length === 1
+      ? 0
+      : Math.round(proporcion * (datos.length - 1))
+
+    const xTooltip = evento.clientX - rectContenedor.left + 14
+    const yTooltip = evento.clientY - rectContenedor.top + 14
+
+    const anchoTooltip = 225
+    const altoTooltip = 95
+
+    setPosicion({
+      indice,
+      x: Math.max(
+        8,
+        Math.min(
+          xTooltip,
+          contenedor.clientWidth - anchoTooltip - 8
+        )
+      ),
+      y: Math.max(
+        8,
+        Math.min(
+          yTooltip,
+          contenedor.clientHeight - altoTooltip - 8
+        )
+      )
+    })
+  }
+
+  function ocultarTooltip() {
+    setPosicion(actual => ({
+      ...actual,
+      indice: null
+    }))
+  }
 
   return (
     <article className="resumen-grafico">
@@ -63,153 +253,37 @@ function GraficoComparativo({
         <p>{descripcion}</p>
       </div>
 
-      <div className="resumen-grafico-contenido">
+      <div
+        className="resumen-grafico-contenido"
+        onPointerMove={mostrarTooltip}
+        onPointerLeave={ocultarTooltip}
+      >
         <svg
           className="resumen-grafico-svg"
           viewBox={`0 0 ${ANCHO} ${ALTO}`}
           role="img"
           aria-label={titulo}
         >
-          {niveles.map(nivel => {
-            const y = MARGEN.superior + alto * (1 - nivel)
+          {Array.from({ length: 5 }, (_, indice) => {
+            const proporcion = indice / 4
+            const valor = esBalance
+              ? maximo - (maximo - minimo) * proporcion
+              : maximo * (1 - proporcion)
+
+            const y = esBalance
+              ? obtenerY(valor)
+              : MARGEN.superior + alto * proporcion
 
             return (
-              <g key={nivel}>
-                <line
-                  x1={MARGEN.izquierdo}
-                  y1={y}
-                  x2={ANCHO - MARGEN.derecho}
-                  y2={y}
-                  className="resumen-grafico-cuadricula"
-                />
-
-                <text
-                  x={MARGEN.izquierdo - 9}
-                  y={y + 4}
-                  textAnchor="end"
-                  className="resumen-grafico-eje"
-                >
-                  {formatoCompacto.format(maximo * nivel)}
-                </text>
-              </g>
-            )
-          })}
-
-          {datos.map((dato, indice) => {
-            const centro = MARGEN.izquierdo + espacio * (indice + 0.5)
-
-            const valorA = dato[serieA.clave] || 0
-            const valorB = dato[serieB.clave] || 0
-
-            const alturaA = (valorA / maximo) * alto
-            const alturaB = (valorB / maximo) * alto
-
-            const xA = centro - anchoBarra - 2
-            const xB = centro + 2
-
-            return (
-              <g key={dato.clave}>
-                {valorA > 0 && (
-                  <rect
-                    x={xA}
-                    y={MARGEN.superior + alto - alturaA}
-                    width={anchoBarra}
-                    height={alturaA}
-                    rx="3"
-                    className="resumen-barra-ingresos"
-                  >
-                    <title>
-                      {serieA.nombre}: {formatoEuro.format(valorA)}
-                    </title>
-                  </rect>
-                )}
-
-                {valorB > 0 && (
-                  <rect
-                    x={xB}
-                    y={MARGEN.superior + alto - alturaB}
-                    width={anchoBarra}
-                    height={alturaB}
-                    rx="3"
-                    className="resumen-barra-gastos"
-                  >
-                    <title>
-                      {serieB.nombre}: {formatoEuro.format(valorB)}
-                    </title>
-                  </rect>
-                )}
-
-                {obtenerEtiqueta(dato, indice, datos.length) && (
-                  <text
-                    x={centro}
-                    y={ALTO - 15}
-                    textAnchor="middle"
-                    className="resumen-grafico-eje"
-                  >
-                    {obtenerEtiqueta(dato, indice, datos.length)}
-                  </text>
-                )}
-              </g>
-            )
-          })}
-        </svg>
-      </div>
-
-      <div className="resumen-grafico-leyenda">
-        <span>
-          <i className="resumen-leyenda-ingresos" />
-          {serieA.nombre}
-        </span>
-
-        <span>
-          <i className="resumen-leyenda-gastos" />
-          {serieB.nombre}
-        </span>
-      </div>
-    </article>
-  )
-}
-
-function GraficoBalance({ datos }) {
-  const { ancho, alto } = obtenerGeometria()
-
-  const maximo = Math.max(
-    1,
-    ...datos.map(dato => Math.abs(dato.balance))
-  )
-
-  const espacio = ancho / Math.max(datos.length, 1)
-  const anchoBarra = Math.max(3, Math.min(22, espacio * 0.55))
-
-  const centroY = MARGEN.superior + alto / 2
-
-  return (
-    <article className="resumen-grafico">
-      <div className="resumen-grafico-cabecera">
-        <h3>Evolución del balance</h3>
-        <p>Resultado neto de cada día o mes.</p>
-      </div>
-
-      <div className="resumen-grafico-contenido">
-        <svg
-          className="resumen-grafico-svg"
-          viewBox={`0 0 ${ANCHO} ${ALTO}`}
-          role="img"
-          aria-label="Evolución del balance"
-        >
-          {[-1, -0.5, 0, 0.5, 1].map(nivel => {
-            const y = centroY - nivel * (alto / 2)
-
-            return (
-              <g key={nivel}>
+              <g key={indice}>
                 <line
                   x1={MARGEN.izquierdo}
                   y1={y}
                   x2={ANCHO - MARGEN.derecho}
                   y2={y}
                   className={
-                    nivel === 0
-                      ? 'resumen-grafico-cero'
+                    esBalance && indice === 2
+                      ? 'resumen-grafico-eje-cero'
                       : 'resumen-grafico-cuadricula'
                   }
                 />
@@ -220,65 +294,94 @@ function GraficoBalance({ datos }) {
                   textAnchor="end"
                   className="resumen-grafico-eje"
                 >
-                  {formatoCompacto.format(maximo * nivel)}
+                  {formatoCompacto.format(valor)} €
                 </text>
               </g>
             )
           })}
 
+          {puntosSeries.map(serie => (
+            <g key={serie.clave}>
+              <path
+                d={serie.rutaArea}
+                fill={serie.relleno}
+                stroke="none"
+              />
+
+              <path
+                d={serie.rutaLinea}
+                fill="none"
+                stroke={serie.color}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              {serie.puntos.map((punto, indice) => {
+                const valor = Number(
+                  punto.dato[serie.clave]
+                ) || 0
+
+                if (valor === 0) return null
+
+                return (
+                  <circle
+                    key={punto.dato.clave || indice}
+                    cx={punto.x}
+                    cy={punto.y}
+                    r="3.5"
+                    fill={serie.color}
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
+                )
+              })}
+            </g>
+          ))}
+
           {datos.map((dato, indice) => {
-            const valor = dato.balance || 0
-            const altura = Math.abs(valor) / maximo * (alto / 2)
-            const x = MARGEN.izquierdo + espacio * (indice + 0.5) - anchoBarra / 2
-            const y = valor >= 0 ? centroY - altura : centroY
+            const puntos = puntosSeries[0]?.puntos || []
+            const punto = puntos[indice]
+
+            if (!punto) return null
+
+            const etiqueta = obtenerEtiqueta(
+              dato,
+              indice,
+              datos.length
+            )
+
+            if (!etiqueta) return null
 
             return (
-              <g key={dato.clave}>
-                {valor !== 0 && (
-                  <rect
-                    x={x}
-                    y={y}
-                    width={anchoBarra}
-                    height={altura}
-                    rx="3"
-                    className={
-                      valor >= 0
-                        ? 'resumen-barra-positivo'
-                        : 'resumen-barra-negativo'
-                    }
-                  >
-                    <title>
-                      {dato.etiqueta}: {formatoEuro.format(valor)}
-                    </title>
-                  </rect>
-                )}
-
-                {obtenerEtiqueta(dato, indice, datos.length) && (
-                  <text
-                    x={MARGEN.izquierdo + espacio * (indice + 0.5)}
-                    y={ALTO - 15}
-                    textAnchor="middle"
-                    className="resumen-grafico-eje"
-                  >
-                    {obtenerEtiqueta(dato, indice, datos.length)}
-                  </text>
-                )}
-              </g>
+              <text
+                key={dato.clave}
+                x={punto.x}
+                y={ALTO - 14}
+                textAnchor="middle"
+                className="resumen-grafico-eje"
+              >
+                {etiqueta}
+              </text>
             )
           })}
         </svg>
+
+        <TooltipGrafico
+          datos={datos}
+          posicion={posicion}
+          tipo={tipo}
+          series={seriesPreparadas}
+        />
       </div>
 
       <div className="resumen-grafico-leyenda">
-        <span>
-          <i className="resumen-leyenda-positivo" />
-          Balance positivo
-        </span>
-
-        <span>
-          <i className="resumen-leyenda-negativo" />
-          Balance negativo
-        </span>
+        {seriesPreparadas.map(serie => (
+          <span key={serie.clave}>
+            <i style={{ backgroundColor: serie.color }} />
+            {serie.nombre}
+          </span>
+        ))}
       </div>
     </article>
   )
@@ -293,34 +396,51 @@ export default function ResumenGraficos({ datos }) {
         <h2>Evolución financiera</h2>
       </div>
 
-      <GraficoComparativo
+      <GraficoAreas
         titulo="Ingresos y gastos"
-        descripcion="Comparativa de entradas y salidas de dinero."
+        descripcion="Evolución de las entradas y salidas de dinero."
         datos={datos}
-        serieA={{
-          clave: 'ingresos',
-          nombre: 'Ingresos'
-        }}
-        serieB={{
-          clave: 'gastos',
-          nombre: 'Gastos'
-        }}
+        series={[
+          {
+            clave: 'ingresos',
+            nombre: 'Ingresos',
+            color: '#16a34a',
+            relleno: 'rgba(22, 163, 74, 0.20)'
+          },
+          {
+            clave: 'gastos',
+            nombre: 'Gastos',
+            color: '#dc2626',
+            relleno: 'rgba(220, 38, 38, 0.18)'
+          }
+        ]}
       />
 
-      <GraficoBalance datos={datos} />
+      <GraficoAreas
+        titulo="Balance"
+        descripcion="Resultado neto de cada día o mes: ingresos menos gastos."
+        datos={datos}
+        tipo="balance"
+      />
 
-      <GraficoComparativo
+      <GraficoAreas
         titulo="Ahorro e inversiones"
         descripcion="Aportaciones realizadas en cada intervalo."
         datos={datos}
-        serieA={{
-          clave: 'ahorro',
-          nombre: 'Ahorro'
-        }}
-        serieB={{
-          clave: 'inversion',
-          nombre: 'Inversiones'
-        }}
+        series={[
+          {
+            clave: 'ahorro',
+            nombre: 'Ahorro',
+            color: '#0284c7',
+            relleno: 'rgba(56, 189, 248, 0.22)'
+          },
+          {
+            clave: 'inversion',
+            nombre: 'Inversión',
+            color: '#b7791f',
+            relleno: 'rgba(212, 160, 23, 0.20)'
+          }
+        ]}
       />
     </section>
   )

@@ -18,14 +18,27 @@ const formatoImporte = new Intl.NumberFormat('es-ES', {
 
 export default function TraspasoFormulario({
   bancos = [],
+  traspaso = null,
   onGuardar,
   onCancelar
 }) {
-  const [bancoOrigenId, setBancoOrigenId] = useState('')
-  const [bancoDestinoId, setBancoDestinoId] = useState('')
-  const [importe, setImporte] = useState('')
-  const [fecha, setFecha] = useState(obtenerFechaActual())
-  const [descripcion, setDescripcion] = useState('')
+  const editando = Boolean(traspaso)
+
+  const [bancoOrigenId, setBancoOrigenId] = useState(
+    traspaso ? String(traspaso.banco_origen_id) : ''
+  )
+  const [bancoDestinoId, setBancoDestinoId] = useState(
+    traspaso ? String(traspaso.banco_destino_id) : ''
+  )
+  const [importe, setImporte] = useState(
+    traspaso ? String(traspaso.importe) : ''
+  )
+  const [fecha, setFecha] = useState(
+    traspaso?.fecha || obtenerFechaActual()
+  )
+  const [descripcion, setDescripcion] = useState(
+    traspaso?.descripcion || ''
+  )
 
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
@@ -39,7 +52,8 @@ export default function TraspasoFormulario({
 
   const bancosDestino = useMemo(
     () => bancos.filter(
-      banco => banco.permite_ingresos &&
+      banco =>
+        banco.permite_ingresos &&
         !banco.eliminado &&
         String(banco.id) !== bancoOrigenId
     ),
@@ -65,8 +79,16 @@ export default function TraspasoFormulario({
       Math.round(importeNumerico * 100)
     ) < 0.0000001
 
+  // Al editar, se suma el importe original al saldo disponible
+  // si se mantiene el mismo banco de origen.
+  const saldoDisponibleParaOperacion =
+    editando &&
+    Number(traspaso.banco_origen_id) === Number(bancoOrigenId)
+      ? saldoDisponible + Number(traspaso.importe)
+      : saldoDisponible
+
   const saldoInsuficiente =
-    importeValido && importeNumerico > saldoDisponible
+    importeValido && importeNumerico > saldoDisponibleParaOperacion
 
   useEffect(() => {
     if (
@@ -125,7 +147,7 @@ export default function TraspasoFormulario({
       setGuardando(true)
       await onGuardar(datos)
     } catch (err) {
-      setError(err.message || 'No se ha podido realizar el traspaso.')
+      setError(err.message || 'No se ha podido guardar el traspaso.')
     } finally {
       setGuardando(false)
     }
@@ -134,8 +156,9 @@ export default function TraspasoFormulario({
   return (
     <form className="traspaso-formulario" onSubmit={handleSubmit}>
       <div className="traspaso-formulario-descripcion">
-        Transfiere dinero entre dos de tus bancos. El importe se
-        descontará del banco de origen y se añadirá al banco de destino.
+        {editando
+          ? 'Modifica los datos del traspaso. Los saldos de ambos bancos se actualizarán automáticamente.'
+          : 'Transfiere dinero entre dos de tus bancos. El importe se descontará del banco de origen y se añadirá al banco de destino.'}
       </div>
 
       <div className="traspaso-formulario-campos">
@@ -159,7 +182,7 @@ export default function TraspasoFormulario({
 
           {bancoOrigen && (
             <span className="traspaso-saldo">
-              Saldo disponible: {formatoImporte.format(saldoDisponible)}
+              Saldo disponible: {formatoImporte.format(saldoDisponibleParaOperacion)}
             </span>
           )}
 
@@ -269,7 +292,11 @@ export default function TraspasoFormulario({
             saldoInsuficiente
           }
         >
-          {guardando ? 'Realizando traspaso...' : 'Realizar traspaso'}
+          {guardando
+            ? 'Guardando...'
+            : editando
+              ? 'Guardar cambios'
+              : 'Realizar traspaso'}
         </button>
       </div>
     </form>

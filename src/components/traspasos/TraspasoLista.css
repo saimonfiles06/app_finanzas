@@ -119,11 +119,54 @@
   overflow-wrap: anywhere;
 }
 
-.traspaso-tarjeta-importe {
+.traspaso-tarjeta-final {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 13px;
   flex-shrink: 0;
+}
+
+.traspaso-tarjeta-importe {
   color: #173f61;
   font-size: 17px;
   font-weight: 700;
+}
+
+.traspaso-tarjeta-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.traspaso-tarjeta-acciones button {
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.traspaso-boton-editar {
+  border-color: #c9dfee !important;
+  background-color: #f0f7fc;
+  color: #1664c2;
+}
+
+.traspaso-boton-editar:hover {
+  background-color: #e0eff9;
+}
+
+.traspaso-boton-eliminar {
+  border-color: #f1c5c5 !important;
+  background-color: #fff4f4;
+  color: #c0392b;
+}
+
+.traspaso-boton-eliminar:hover {
+  background-color: #fde5e5;
 }
 
 /* Estado sin traspasos */
@@ -162,8 +205,9 @@
     width: 100%;
   }
 
-  .traspaso-tarjeta-importe {
-    align-self: flex-end;
+  .traspaso-tarjeta-final {
+    width: 100%;
+    align-items: flex-end;
   }
 }
 
@@ -176,5 +220,13 @@
 
   .traspaso-flecha {
     transform: rotate(90deg);
+  }
+
+  .traspaso-tarjeta-acciones {
+    width: 100%;
+  }
+
+  .traspaso-tarjeta-acciones button {
+    flex: 1;
   }
 }

@@ -14,7 +14,9 @@ function formatearFecha(fecha) {
 
 export default function TraspasoLista({
   traspasos = [],
-  bancos = []
+  bancos = [],
+  onEditar,
+  onEliminar
 }) {
   function obtenerNombreBanco(bancoId) {
     const banco = bancos.find(
@@ -66,9 +68,7 @@ export default function TraspasoLista({
                     </span>
 
                     <h4>
-                      {obtenerNombreBanco(
-                        traspaso.banco_origen_id
-                      )}
+                      {obtenerNombreBanco(traspaso.banco_origen_id)}
                     </h4>
                   </div>
 
@@ -85,9 +85,7 @@ export default function TraspasoLista({
                     </span>
 
                     <h4>
-                      {obtenerNombreBanco(
-                        traspaso.banco_destino_id
-                      )}
+                      {obtenerNombreBanco(traspaso.banco_destino_id)}
                     </h4>
                   </div>
                 </div>
@@ -104,8 +102,30 @@ export default function TraspasoLista({
               </div>
             </div>
 
-            <div className="traspaso-tarjeta-importe">
-              {formatoImporte.format(Number(traspaso.importe))}
+            <div className="traspaso-tarjeta-final">
+              <div className="traspaso-tarjeta-importe">
+                {formatoImporte.format(Number(traspaso.importe))}
+              </div>
+
+              <div className="traspaso-tarjeta-acciones">
+                <button
+                  type="button"
+                  className="traspaso-boton-editar"
+                  onClick={() => onEditar?.(traspaso)}
+                  aria-label="Editar traspaso"
+                >
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  className="traspaso-boton-eliminar"
+                  onClick={() => onEliminar?.(traspaso)}
+                  aria-label="Eliminar traspaso"
+                >
+                  Eliminar
+                </button>
+              </div>
             </div>
           </article>
         ))}

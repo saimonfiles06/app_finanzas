@@ -8,40 +8,61 @@ import {
   eliminarBanco
 } from '../../services/bancosService'
 
+import {
+  listarTraspasos,
+  crearTraspaso
+} from '../../services/traspasosService'
+
 import BancoFormulario from '../../components/bancos/BancoFormulario'
 import BancoLista from '../../components/bancos/BancoLista'
+import TraspasoFormulario from '../../components/traspasos/TraspasoFormulario'
+import TraspasoLista from '../../components/traspasos/TraspasoLista'
 
 import './Bancos.css'
 
 export default function Bancos() {
   const [bancos, setBancos] = useState([])
+  const [traspasos, setTraspasos] = useState([])
   const [cargando, setCargando] = useState(true)
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [bancoEditar, setBancoEditar] = useState(null)
+
+  const [mostrarFormularioTraspaso, setMostrarFormularioTraspaso] =
+    useState(false)
 
   const [bancoEliminar, setBancoEliminar] = useState(null)
 
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
 
-  // Cargar los bancos del usuario.
-  async function cargarBancos() {
-    try {
-      setCargando(true)
-      setError('')
+  // Cargar bancos y traspasos.
+  async function cargarDatos() {
+    const [datosBancos, datosTraspasos] = await Promise.all([
+      listarBancos(),
+      listarTraspasos()
+    ])
 
-      const datos = await listarBancos()
-      setBancos(datos)
-    } catch (err) {
-      setError(err.message || 'No se han podido cargar los bancos.')
-    } finally {
-      setCargando(false)
-    }
+    setBancos(datosBancos)
+    setTraspasos(datosTraspasos)
   }
 
   useEffect(() => {
-    cargarBancos()
+    async function iniciarCarga() {
+      try {
+        setCargando(true)
+        setError('')
+        await cargarDatos()
+      } catch (err) {
+        setError(
+          err.message || 'No se han podido cargar los datos bancarios.'
+        )
+      } finally {
+        setCargando(false)
+      }
+    }
+
+    iniciarCarga()
   }, [])
 
   // Abrir el formulario para crear un banco.
@@ -50,6 +71,7 @@ export default function Bancos() {
     setMensaje('')
     setError('')
     setMostrarFormulario(true)
+    setMostrarFormularioTraspaso(false)
   }
 
   // Abrir el formulario para editar un banco.
@@ -58,9 +80,10 @@ export default function Bancos() {
     setMensaje('')
     setError('')
     setMostrarFormulario(true)
+    setMostrarFormularioTraspaso(false)
   }
 
-  // Cerrar el formulario.
+  // Cerrar el formulario de banco.
   function cerrarFormulario() {
     setMostrarFormulario(false)
     setBancoEditar(null)
@@ -77,10 +100,49 @@ export default function Bancos() {
     }
 
     cerrarFormulario()
-    await cargarBancos()
+
+    try {
+      await cargarDatos()
+    } catch (err) {
+      setError(
+        err.message || 'El banco se guardó, pero no se pudo actualizar el listado.'
+      )
+    }
   }
 
-  // Solicitar confirmación antes de eliminar.
+  // Abrir el formulario de traspaso.
+  function abrirFormularioTraspaso() {
+    setMensaje('')
+    setError('')
+    setMostrarFormulario(false)
+    setBancoEditar(null)
+    setMostrarFormularioTraspaso(true)
+  }
+
+  // Cerrar el formulario de traspaso.
+  function cerrarFormularioTraspaso() {
+    setMostrarFormularioTraspaso(false)
+  }
+
+  // Crear un traspaso mediante la función RPC.
+  async function guardarTraspaso(datos) {
+    await crearTraspaso(datos)
+
+    setMostrarFormularioTraspaso(false)
+    setMensaje('Traspaso realizado correctamente.')
+    setError('')
+
+    try {
+      await cargarDatos()
+    } catch (err) {
+      setError(
+        err.message ||
+        'El traspaso se realizó, pero no se pudo actualizar la información.'
+      )
+    }
+  }
+
+  // Solicitar confirmación antes de eliminar un banco.
   function solicitarEliminarBanco(banco) {
     setBancoEliminar(banco)
     setMensaje('')
@@ -101,7 +163,7 @@ export default function Bancos() {
       )
 
       setBancoEliminar(null)
-      await cargarBancos()
+      await cargarDatos()
     } catch (err) {
       setError(err.message || 'No se ha podido eliminar el banco.')
       setBancoEliminar(null)
@@ -112,13 +174,13 @@ export default function Bancos() {
     <section className="bancos-vista">
       <div className="bancos-cabecera">
         <div>
-          {/* <h2>Bancos</h2> */}
           <p>
-            Gestiona tus bancos y configura sus operaciones permitidas.
+            Gestiona tus bancos, consulta sus saldos y realiza traspasos
+            entre tus cuentas.
           </p>
         </div>
 
-        {!mostrarFormulario && (
+        {!mostrarFormulario && !mostrarFormularioTraspaso && (
           <button
             type="button"
             className="bancos-boton-nuevo"
@@ -141,34 +203,80 @@ export default function Bancos() {
         </div>
       )}
 
-      {mostrarFormulario ? (
-        <div className="bancos-formulario-contenedor">
-          <h3>
-            {bancoEditar ? 'Editar banco' : 'Nuevo banco'}
-          </h3>
-
-          <BancoFormulario
-            banco={bancoEditar}
-            onGuardar={guardarBanco}
-            onCancelar={cerrarFormulario}
-          />
-        </div>
+      {cargando ? (
+        <p className="bancos-cargando">
+          Cargando información bancaria...
+        </p>
       ) : (
         <>
-          {cargando ? (
-            <p className="bancos-cargando">
-              Cargando bancos...
-            </p>
-          ) : (
-            <BancoLista
+          {/* Apartado de bancos */}
+          <section className="bancos-apartado">
+
+            {mostrarFormulario ? (
+              <div className="bancos-formulario-contenedor">
+                <h3>
+                  {bancoEditar ? 'Editar banco' : 'Nuevo banco'}
+                </h3>
+
+                <BancoFormulario
+                  banco={bancoEditar}
+                  onGuardar={guardarBanco}
+                  onCancelar={cerrarFormulario}
+                />
+              </div>
+            ) : (
+              <BancoLista
+                bancos={bancos}
+                onEditar={abrirEditarBanco}
+                onEliminar={solicitarEliminarBanco}
+              />
+            )}
+          </section>
+
+          {/* Apartado de traspasos */}
+          <section className="bancos-apartado">
+            <div className="bancos-apartado-cabecera">
+              <div>
+                <h3>Traspasos entre bancos</h3>
+                <p>
+                  Transfiere dinero entre tus cuentas y consulta
+                  las operaciones realizadas.
+                </p>
+              </div>
+
+              {!mostrarFormularioTraspaso && (
+                <button
+                  type="button"
+                  className="bancos-boton-traspaso"
+                  onClick={abrirFormularioTraspaso}
+                  disabled={bancos.length < 2}
+                >
+                  + Nuevo traspaso
+                </button>
+              )}
+            </div>
+
+            {mostrarFormularioTraspaso && (
+              <div className="bancos-formulario-contenedor">
+                <h3>Nuevo traspaso</h3>
+
+                <TraspasoFormulario
+                  bancos={bancos}
+                  onGuardar={guardarTraspaso}
+                  onCancelar={cerrarFormularioTraspaso}
+                />
+              </div>
+            )}
+
+            <TraspasoLista
+              traspasos={traspasos}
               bancos={bancos}
-              onEditar={abrirEditarBanco}
-              onEliminar={solicitarEliminarBanco}
             />
-          )}
+          </section>
         </>
       )}
 
+      {/* Modal de confirmación de eliminación */}
       {bancoEliminar && (
         <div className="bancos-modal-fondo">
           <div
@@ -182,8 +290,7 @@ export default function Bancos() {
             </h3>
 
             <p>
-              ¿Estás seguro de que quieres eliminar el banco
-              {' '}
+              ¿Estás seguro de que quieres eliminar el banco{' '}
               <strong>{bancoEliminar.nombre}</strong>?
             </p>
 

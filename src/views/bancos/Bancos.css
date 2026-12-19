@@ -159,25 +159,37 @@
   background-color: #a93226;
 }
 
+/* Botón de nuevo traspaso */
+
+.bancos-boton-traspaso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 10px 15px;
+  border: 1px solid #1664c2;
+  border-radius: 8px;
+  background-color: #1664c2;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  margin-bottom: 15px;
+}
+
+.bancos-boton-traspaso:hover:not(:disabled) {
+  border-color: #124f9a;
+  background-color: #124f9a;
+}
+
+.bancos-boton-traspaso:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
-  .bancos-cabecera {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .bancos-boton-nuevo {
-    width: 100%;
-  }
-
-  .bancos-formulario-contenedor {
-    padding: 17px;
-  }
-
-  .bancos-modal-acciones {
-    flex-direction: column-reverse;
-  }
-
-  .bancos-modal-acciones button {
+  .bancos-boton-traspaso {
     width: 100%;
   }
 }

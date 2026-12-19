@@ -1,4 +1,3 @@
-
 import { supabase } from '../lib/supabase'
 
 const CAMPOS_BANCO = `
@@ -57,6 +56,9 @@ function gestionarError(error) {
       throw new Error(
         'No tienes permisos para realizar esta operación.'
       )
+
+    case 'P0001':
+      throw new Error(error.message)
 
     default:
       console.error('Error en bancos:', error)
@@ -170,23 +172,44 @@ export async function actualizarBanco(id, datos) {
   return data
 }
 
-// Eliminación lógica de un banco.
+// Archivar un banco (solo si su saldo es 0). La validación final la hace la base de datos.
 export async function eliminarBanco(id) {
-  const { data, error } = await supabase
-    .from('bancos')
-    .update({ eliminado: true })
-    .eq('id', id)
-    .eq('eliminado', false)
-    .select('id')
-    .maybeSingle()
-
-  if (error) gestionarError(error)
-
-  if (!data) {
-    throw new Error(
-      'No se ha encontrado el banco que quieres eliminar.'
-    )
+  if (!id || !Number.isFinite(Number(id))) {
+    throw new Error('El banco seleccionado no es válido.')
   }
 
-  return data
+  const { error } = await supabase.rpc('archivar_banco', {
+    p_banco: Number(id)
+  })
+
+  if (error) gestionarError(error)
+}
+
+// Ajustar el saldo de un banco al saldo real indicado.
+export async function ajustarSaldoBanco(bancoId, saldoReal, fecha, motivo = '') {
+  if (!bancoId || !Number.isFinite(Number(bancoId))) {
+    throw new Error('El banco seleccionado no es válido.')
+  }
+
+  if (
+    saldoReal === '' ||
+    saldoReal === null ||
+    saldoReal === undefined ||
+    !Number.isFinite(Number(saldoReal))
+  ) {
+    throw new Error('Introduce un saldo real válido.')
+  }
+
+  if (!fecha) {
+    throw new Error('Selecciona la fecha del ajuste.')
+  }
+
+  const { error } = await supabase.rpc('ajustar_saldo', {
+    p_banco: Number(bancoId),
+    p_saldo_real: Number(saldoReal),
+    p_fecha: fecha,
+    p_motivo: motivo ? String(motivo).trim() : null
+  })
+
+  if (error) gestionarError(error)
 }

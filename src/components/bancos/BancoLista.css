@@ -199,7 +199,14 @@
   font-size: 13px;
   line-height: 1.5;
 }
+.banco-accion-ajustar {
+  background-color: #edf3f7;
+  color: #456176;
+}
 
+.banco-accion-ajustar:hover {
+  background-color: #dce7ee;
+}
 /* Responsive */
 @media (max-width: 600px) {
   .banco-tarjeta {

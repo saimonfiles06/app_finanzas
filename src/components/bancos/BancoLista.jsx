@@ -1,4 +1,3 @@
-
 import './BancoLista.css'
 
 const formatoImporte = new Intl.NumberFormat('es-ES', {
@@ -9,6 +8,7 @@ const formatoImporte = new Intl.NumberFormat('es-ES', {
 export default function BancoLista({
   bancos = [],
   onEditar,
+  onAjustar,
   onEliminar
 }) {
   if (bancos.length === 0) {
@@ -95,6 +95,15 @@ export default function BancoLista({
                   aria-label={`Editar ${banco.nombre}`}
                 >
                   Editar
+                </button>
+
+                <button
+                  type="button"
+                  className="banco-accion-ajustar"
+                  onClick={() => onAjustar(banco)}
+                  aria-label={`Ajustar saldo de ${banco.nombre}`}
+                >
+                  Ajustar saldo
                 </button>
 
                 <button

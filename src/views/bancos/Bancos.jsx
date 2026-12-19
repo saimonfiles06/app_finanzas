@@ -1,11 +1,11 @@
-
 import { useEffect, useState } from 'react'
 
 import {
   listarBancos,
   crearBanco,
   actualizarBanco,
-  eliminarBanco
+  eliminarBanco,
+  ajustarSaldoBanco
 } from '../../services/bancosService'
 
 import {
@@ -17,6 +17,7 @@ import {
 
 import BancoFormulario from '../../components/bancos/BancoFormulario'
 import BancoLista from '../../components/bancos/BancoLista'
+import AjusteSaldoFormulario from '../../components/bancos/AjusteSaldoFormulario'
 import TraspasoFormulario from '../../components/traspasos/TraspasoFormulario'
 import TraspasoLista from '../../components/traspasos/TraspasoLista'
 
@@ -38,6 +39,7 @@ export default function Bancos() {
   const [eliminandoTraspaso, setEliminandoTraspaso] = useState(false)
 
   const [bancoEliminar, setBancoEliminar] = useState(null)
+  const [bancoAjustar, setBancoAjustar] = useState(null)
 
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
@@ -201,9 +203,50 @@ export default function Bancos() {
 
   // Solicitar confirmación antes de eliminar un banco.
   function solicitarEliminarBanco(banco) {
-    setBancoEliminar(banco)
     setMensaje('')
     setError('')
+
+    // Solo se puede eliminar un banco con saldo 0.
+    if (Math.round(Number(banco.saldo_actual) * 100) !== 0) {
+      setError(
+        `No puedes eliminar ${banco.nombre} porque su saldo no es 0 €. Traspasa el dinero a otro banco antes de eliminarlo.`
+      )
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    setBancoEliminar(banco)
+  }
+
+  // Abrir el modal de ajuste de saldo.
+  function abrirAjusteSaldo(banco) {
+    setMensaje('')
+    setError('')
+    setBancoAjustar(banco)
+  }
+
+  // Cerrar el modal de ajuste de saldo.
+  function cerrarAjusteSaldo() {
+    setBancoAjustar(null)
+  }
+
+  // Guardar el ajuste de saldo.
+  async function guardarAjuste({ saldo_real, fecha, motivo }) {
+    await ajustarSaldoBanco(bancoAjustar.id, saldo_real, fecha, motivo)
+
+    setMensaje(
+      `El saldo de ${bancoAjustar.nombre} se ha ajustado correctamente.`
+    )
+    setBancoAjustar(null)
+
+    try {
+      await cargarDatos()
+    } catch (err) {
+      setError(
+        err.message ||
+        'El ajuste se guardó, pero no se pudo actualizar el listado.'
+      )
+    }
   }
 
   // Confirmar eliminación lógica.
@@ -284,6 +327,7 @@ export default function Bancos() {
               <BancoLista
                 bancos={bancos}
                 onEditar={abrirEditarBanco}
+                onAjustar={abrirAjusteSaldo}
                 onEliminar={solicitarEliminarBanco}
               />
             )}
@@ -335,6 +379,28 @@ export default function Bancos() {
             />
           </section>
         </>
+      )}
+
+      {/* Modal de ajuste de saldo */}
+      {bancoAjustar && (
+        <div className="bancos-modal-fondo">
+          <div
+            className="bancos-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ajuste-modal-titulo"
+          >
+            <h3 id="ajuste-modal-titulo">
+              Ajustar saldo de {bancoAjustar.nombre}
+            </h3>
+
+            <AjusteSaldoFormulario
+              banco={bancoAjustar}
+              onGuardar={guardarAjuste}
+              onCancelar={cerrarAjusteSaldo}
+            />
+          </div>
+        </div>
       )}
 
       {/* Modal de confirmación de eliminación de banco */}

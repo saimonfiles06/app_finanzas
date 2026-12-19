@@ -157,8 +157,11 @@ export default function Historial() {
       )
 
       setRegistroPendienteEliminar(null)
-    } catch (err) {
+       } catch (err) {
       setError(err.message || 'No se ha podido eliminar el registro.')
+
+      // Cerrar el aviso para que el error sea visible.
+      setRegistroPendienteEliminar(null)
     } finally {
       setRegistroEliminando(null)
     }

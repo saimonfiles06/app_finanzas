@@ -10,7 +10,9 @@ import {
 
 import {
   listarTraspasos,
-  crearTraspaso
+  crearTraspaso,
+  actualizarTraspaso,
+  eliminarTraspaso
 } from '../../services/traspasosService'
 
 import BancoFormulario from '../../components/bancos/BancoFormulario'
@@ -30,6 +32,10 @@ export default function Bancos() {
 
   const [mostrarFormularioTraspaso, setMostrarFormularioTraspaso] =
     useState(false)
+
+  const [traspasoEditar, setTraspasoEditar] = useState(null)
+  const [traspasoEliminar, setTraspasoEliminar] = useState(null)
+  const [eliminandoTraspaso, setEliminandoTraspaso] = useState(false)
 
   const [bancoEliminar, setBancoEliminar] = useState(null)
 
@@ -110,35 +116,86 @@ export default function Bancos() {
     }
   }
 
-  // Abrir el formulario de traspaso.
+  // Abrir el formulario de traspaso nuevo.
   function abrirFormularioTraspaso() {
     setMensaje('')
     setError('')
     setMostrarFormulario(false)
     setBancoEditar(null)
+    setTraspasoEditar(null)
+    setMostrarFormularioTraspaso(true)
+  }
+
+  // Abrir el formulario para editar un traspaso.
+  function abrirEditarTraspaso(traspaso) {
+    setMensaje('')
+    setError('')
+    setMostrarFormulario(false)
+    setTraspasoEditar(traspaso)
     setMostrarFormularioTraspaso(true)
   }
 
   // Cerrar el formulario de traspaso.
   function cerrarFormularioTraspaso() {
     setMostrarFormularioTraspaso(false)
+    setTraspasoEditar(null)
   }
 
-  // Crear un traspaso mediante la función RPC.
+  // Crear o actualizar un traspaso.
   async function guardarTraspaso(datos) {
-    await crearTraspaso(datos)
+    if (traspasoEditar) {
+      await actualizarTraspaso(traspasoEditar.id, datos)
+      setMensaje('Traspaso actualizado correctamente.')
+    } else {
+      await crearTraspaso(datos)
+      setMensaje('Traspaso realizado correctamente.')
+    }
 
-    setMostrarFormularioTraspaso(false)
-    setMensaje('Traspaso realizado correctamente.')
     setError('')
+    cerrarFormularioTraspaso()
 
     try {
       await cargarDatos()
     } catch (err) {
       setError(
         err.message ||
-        'El traspaso se realizó, pero no se pudo actualizar la información.'
+        'El traspaso se guardó, pero no se pudo actualizar la información.'
       )
+    }
+  }
+
+  // Solicitar confirmación antes de eliminar un traspaso.
+  function solicitarEliminarTraspaso(traspaso) {
+    setTraspasoEliminar(traspaso)
+    setMensaje('')
+    setError('')
+  }
+
+  // Confirmar eliminación de un traspaso.
+  async function confirmarEliminarTraspaso() {
+    if (!traspasoEliminar || eliminandoTraspaso) return
+
+    try {
+      setEliminandoTraspaso(true)
+      setError('')
+
+      await eliminarTraspaso(traspasoEliminar.id)
+
+      setMensaje('Traspaso eliminado correctamente.')
+      setTraspasoEliminar(null)
+
+      try {
+        await cargarDatos()
+      } catch (err) {
+        setError(
+          err.message ||
+          'El traspaso se eliminó, pero no se pudo actualizar la información.'
+        )
+      }
+    } catch (err) {
+      setError(err.message || 'No se ha podido eliminar el traspaso.')
+    } finally {
+      setEliminandoTraspaso(false)
     }
   }
 
@@ -211,7 +268,6 @@ export default function Bancos() {
         <>
           {/* Apartado de bancos */}
           <section className="bancos-apartado">
-
             {mostrarFormulario ? (
               <div className="bancos-formulario-contenedor">
                 <h3>
@@ -258,10 +314,13 @@ export default function Bancos() {
 
             {mostrarFormularioTraspaso && (
               <div className="bancos-formulario-contenedor">
-                <h3>Nuevo traspaso</h3>
+                <h3>
+                  {traspasoEditar ? 'Editar traspaso' : 'Nuevo traspaso'}
+                </h3>
 
                 <TraspasoFormulario
                   bancos={bancos}
+                  traspaso={traspasoEditar}
                   onGuardar={guardarTraspaso}
                   onCancelar={cerrarFormularioTraspaso}
                 />
@@ -271,12 +330,14 @@ export default function Bancos() {
             <TraspasoLista
               traspasos={traspasos}
               bancos={bancos}
+              onEditar={abrirEditarTraspaso}
+              onEliminar={solicitarEliminarTraspaso}
             />
           </section>
         </>
       )}
 
-      {/* Modal de confirmación de eliminación */}
+      {/* Modal de confirmación de eliminación de banco */}
       {bancoEliminar && (
         <div className="bancos-modal-fondo">
           <div
@@ -313,6 +374,51 @@ export default function Bancos() {
                 onClick={confirmarEliminarBanco}
               >
                 Eliminar banco
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de confirmación de eliminación de traspaso */}
+      {traspasoEliminar && (
+        <div className="bancos-modal-fondo">
+          <div
+            className="bancos-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="traspaso-modal-titulo"
+          >
+            <h3 id="traspaso-modal-titulo">
+              Eliminar traspaso
+            </h3>
+
+            <p>
+              ¿Estás seguro de que quieres eliminar este traspaso?
+            </p>
+
+            <p className="bancos-modal-aviso">
+              Se eliminarán los movimientos asociados y se revertirán
+              automáticamente los importes en los saldos de ambos bancos.
+              Esta operación no se puede deshacer.
+            </p>
+
+            <div className="bancos-modal-acciones">
+              <button
+                type="button"
+                onClick={() => setTraspasoEliminar(null)}
+                disabled={eliminandoTraspaso}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="bancos-modal-confirmar"
+                onClick={confirmarEliminarTraspaso}
+                disabled={eliminandoTraspaso}
+              >
+                {eliminandoTraspaso ? 'Eliminando...' : 'Eliminar traspaso'}
               </button>
             </div>
           </div>

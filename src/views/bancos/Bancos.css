@@ -188,6 +188,13 @@
   cursor: not-allowed;
 }
 
+/* Estado de los botones durante la eliminación */
+
+.bancos-modal-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
   .bancos-boton-traspaso {
     width: 100%;

@@ -6,6 +6,8 @@ import {
   obtenerResumen
 } from '../../services/resumenService'
 
+import './Resumen.css'
+
 const formatoImporte = new Intl.NumberFormat('es-ES', {
   style: 'currency',
   currency: 'EUR'

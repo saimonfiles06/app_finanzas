@@ -1,0 +1,223 @@
+
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* Cabecera */
+
+.resumen-cabecera p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Filtros */
+
+.resumen-filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #dce7ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.resumen-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.resumen-filtro label {
+  color: #456176;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.resumen-filtro select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #dce7ee;
+  border-radius: 7px;
+  background: #fff;
+  color: #173f61;
+  font: inherit;
+  font-size: 14px;
+}
+
+.resumen-filtro select:focus {
+  outline: 2px solid #a9cbea;
+  outline-offset: 1px;
+}
+
+.resumen-filtro select:disabled {
+  background: #f4f7fa;
+  color: #94a3b8;
+}
+
+/* Secciones */
+
+.resumen-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resumen-seccion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resumen-seccion-cabecera h2 {
+  margin: 0;
+  color: #173f61;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.resumen-seccion-cabecera span {
+  color: #64748b;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+/* Indicadores */
+
+.resumen-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.resumen-indicadores-patrimonio {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.resumen-indicador {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  min-height: 116px;
+  padding: 21px;
+  border: 1px solid #dce7ee;
+  border-radius: 12px;
+  border-top: 3px solid #1664c2;
+  background: #fff;
+}
+
+.resumen-indicador-titulo {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.resumen-indicador-importe {
+  color: #173f61;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Colores de los indicadores */
+
+.resumen-indicador-ingreso {
+  border-top-color: #2e9b61;
+}
+
+.resumen-indicador-gasto {
+  border-top-color: #d65b5b;
+}
+
+.resumen-indicador-balance {
+  border-top-color: #1664c2;
+}
+
+.resumen-indicador-patrimonio {
+  border-top-color: #073b63;
+  background: #f5f9fd;
+}
+
+.resumen-indicador-bancos {
+  border-top-color: #1d86c7;
+}
+
+.resumen-indicador-ahorro {
+  border-top-color: #2e9b61;
+}
+
+.resumen-indicador-inversion {
+  border-top-color: #42aebc;
+}
+
+/* Estados */
+
+.resumen-estado {
+  margin: 0;
+  padding: 25px;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.resumen-error {
+  padding: 12px 15px;
+  border: 1px solid #f1c5c5;
+  border-radius: 8px;
+  background: #fff4f4;
+  color: #c0392b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Responsive: tablet */
+
+@media (max-width: 1050px) {
+  .resumen-indicadores-patrimonio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Responsive: móvil */
+
+@media (max-width: 650px) {
+  .resumen {
+    gap: 20px;
+  }
+
+  .resumen-filtros {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .resumen-indicadores,
+  .resumen-indicadores-patrimonio {
+    grid-template-columns: 1fr;
+  }
+
+  .resumen-indicador {
+    min-height: 100px;
+    padding: 18px;
+  }
+
+  .resumen-indicador-importe {
+    font-size: 23px;
+  }
+
+  .resumen-seccion-cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

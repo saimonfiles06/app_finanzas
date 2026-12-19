@@ -6,6 +6,8 @@ import {
   obtenerResumen
 } from '../../services/resumenService'
 
+import ResumenGraficos from '../../components/resumen/ResumenGraficos'
+
 import './Resumen.css'
 
 const formatoImporte = new Intl.NumberFormat('es-ES', {
@@ -287,6 +289,9 @@ export default function Resumen() {
               />
             </div>
           </section>
+
+          {/* Gráficos de evolución */}
+          <ResumenGraficos datos={resumen.evolucion} />
         </>
       ) : null}
     </section>

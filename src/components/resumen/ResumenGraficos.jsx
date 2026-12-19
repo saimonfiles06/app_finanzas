@@ -1,4 +1,4 @@
-
+import './ResumenGraficos.css'
 const ANCHO = 760
 const ALTO = 270
 

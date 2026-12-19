@@ -1,0 +1,396 @@
+
+.ingresos-gastos {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.ig-cabecera p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Filtros */
+
+.ig-filtros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #dce7ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ig-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ig-filtro label {
+  color: #456176;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ig-filtro select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #dce7ee;
+  border-radius: 7px;
+  background: #fff;
+  color: #173f61;
+  font: inherit;
+  font-size: 14px;
+}
+
+.ig-filtro select:focus {
+  outline: 2px solid #a9cbea;
+  outline-offset: 1px;
+}
+
+.ig-filtro select:disabled {
+  background: #f4f7fa;
+  color: #94a3b8;
+}
+
+/* Periodo */
+
+.ig-periodo-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ig-periodo-titulo h2 {
+  margin: 0;
+  color: #173f61;
+  font-size: 19px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.ig-periodo-titulo span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Indicadores principales */
+
+.ig-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ig-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid #dce7ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ig-indicador-titulo {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ig-indicador-importe {
+  color: #173f61;
+  font-size: 25px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ig-indicador-ingreso {
+  border-top: 3px solid #2e9b61;
+}
+
+.ig-indicador-gasto {
+  border-top: 3px solid #d65b5b;
+}
+
+.ig-indicador-balance {
+  border-top: 3px solid #1664c2;
+}
+
+.ig-variacion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ig-variacion small {
+  color: #8494a4;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ig-variacion.favorable {
+  color: #27834b;
+}
+
+.ig-variacion.desfavorable {
+  color: #c0392b;
+}
+
+.ig-variacion.neutral {
+  color: #64748b;
+}
+
+.ig-indicador-descripcion {
+  color: #8494a4;
+  font-size: 12px;
+}
+
+/* Indicadores secundarios */
+
+.ig-resumen-adicional {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ig-resumen-dato {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid #dce7ee;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.ig-resumen-dato span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.ig-resumen-dato strong {
+  color: #173f61;
+  font-size: 19px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Desgloses por categorías */
+
+.ig-desgloses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ig-categorias {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #dce7ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ig-categorias-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #e8eef3;
+}
+
+.ig-categorias-cabecera h3 {
+  margin: 0;
+  color: #173f61;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ig-categorias-cabecera strong {
+  color: #173f61;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.ig-categorias-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 19px;
+}
+
+.ig-categoria {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px 14px;
+  align-items: center;
+}
+
+.ig-categoria-informacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ig-categoria-informacion strong {
+  color: #456176;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ig-categoria-informacion span {
+  color: #173f61;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ig-categoria-barra-fondo {
+  grid-column: 1;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #edf2f6;
+}
+
+.ig-categoria-barra {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.25s ease;
+}
+
+.ig-categoria-barra-ingreso {
+  background: #2e9b61;
+}
+
+.ig-categoria-barra-gasto {
+  background: #d65b5b;
+}
+
+.ig-categoria-porcentaje {
+  grid-column: 2;
+  grid-row: 2;
+  color: #8494a4;
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ig-sin-categorias {
+  margin: 18px 0 0;
+  color: #8494a4;
+  font-size: 13px;
+}
+
+/* Estados */
+
+.ig-estado {
+  margin: 0;
+  padding: 25px;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.ig-error {
+  padding: 12px 15px;
+  border: 1px solid #f1c5c5;
+  border-radius: 8px;
+  background: #fff4f4;
+  color: #c0392b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ig-vacio {
+  padding: 40px 22px;
+  border: 1px solid #dce7ee;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+.ig-vacio h2 {
+  margin: 0 0 9px;
+  color: #173f61;
+  font-size: 18px;
+}
+
+.ig-vacio p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .ig-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ig-desgloses {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .ig-filtros {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .ig-indicadores,
+  .ig-resumen-adicional {
+    grid-template-columns: 1fr;
+  }
+
+  .ig-indicador {
+    padding: 18px;
+  }
+
+  .ig-indicador-importe {
+    font-size: 23px;
+  }
+
+  .ig-categorias {
+    padding: 18px;
+  }
+
+  .ig-periodo-titulo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
+  .ig-categoria-informacion {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ig-categorias-cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

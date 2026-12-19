@@ -62,6 +62,13 @@ function validarTraspaso(datos) {
   }
 }
 
+// Validar el identificador de un traspaso.
+function validarIdTraspaso(id) {
+  if (!id || typeof id !== 'string') {
+    throw new Error('El traspaso seleccionado no es válido.')
+  }
+}
+
 // Gestionar errores de Supabase.
 function gestionarError(error) {
   switch (error.code) {
@@ -114,6 +121,44 @@ export async function crearTraspaso(datos) {
       p_importe: Number(datos.importe),
       p_fecha: datos.fecha,
       p_descripcion: datos.descripcion?.trim() || null
+    }
+  )
+
+  if (error) gestionarError(error)
+
+  return data
+}
+
+// Actualizar un traspaso mediante la función RPC de Supabase.
+export async function actualizarTraspaso(id, datos) {
+  validarIdTraspaso(id)
+  validarTraspaso(datos)
+
+  const { data, error } = await supabase.rpc(
+    'actualizar_traspaso',
+    {
+      p_traspaso_id: id,
+      p_banco_origen_id: Number(datos.banco_origen_id),
+      p_banco_destino_id: Number(datos.banco_destino_id),
+      p_importe: Number(datos.importe),
+      p_fecha: datos.fecha,
+      p_descripcion: datos.descripcion?.trim() || null
+    }
+  )
+
+  if (error) gestionarError(error)
+
+  return data
+}
+
+// Eliminar un traspaso mediante la función RPC de Supabase.
+export async function eliminarTraspaso(id) {
+  validarIdTraspaso(id)
+
+  const { data, error } = await supabase.rpc(
+    'eliminar_traspaso',
+    {
+      p_traspaso_id: id
     }
   )
 

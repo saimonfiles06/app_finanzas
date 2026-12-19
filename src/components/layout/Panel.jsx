@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Sidebar from './Sidebar'
 import { supabase } from '../../lib/supabase'
 
+import Resumen from '../../views/resumen/Resumen'
 import Historial from '../../views/historial/Historial'
 import IngresosGastos from '../../views/ingresos-gastos/IngresosGastos'
 import Presupuestos from '../../views/presupuestos/Presupuestos'
@@ -29,6 +30,7 @@ export default function Panel({ email }) {
       <main className="panel-contenido">
         <h1>{seccion}</h1>
 
+        {seccion === 'Resumen' && <Resumen />}
         {seccion === 'Ingresos y gastos' && <IngresosGastos />}
         {seccion === 'Historial' && <Historial />}
         {seccion === 'Presupuestos' && <Presupuestos />}

@@ -1,217 +1,166 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
 import {
   listarPresupuestos,
+  listarGastadoPresupuestos,
   crearPresupuesto,
   actualizarPresupuesto,
-  eliminarPresupuesto
-} from '../../services/presupuestosService'
+  eliminarPresupuesto,
+} from "../../services/presupuestosService";
 
-import { listarCategorias } from '../../services/categoriasService'
-import { listarRegistros } from '../../services/registrosService'
+import { listarCategorias } from "../../services/categoriasService";
+//import { listarRegistros } from '../../services/registrosService'
 
-import PresupuestoFormulario from '../../components/presupuestos/PresupuestoFormulario'
-import PresupuestoLista from '../../components/presupuestos/PresupuestoLista'
+import PresupuestoFormulario from "../../components/presupuestos/PresupuestoFormulario";
+import PresupuestoLista from "../../components/presupuestos/PresupuestoLista";
 
-import './Presupuestos.css'
+import "./Presupuestos.css";
 
-const formatoImporte = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR'
-})
+const formatoImporte = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
-// Convertir una fecha local a YYYY-MM-DD sin aplicar UTC.
-function formatearFechaLocal(fecha) {
-  const anio = fecha.getFullYear()
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0')
-  const dia = String(fecha.getDate()).padStart(2, '0')
-
-  return `${anio}-${mes}-${dia}`
-}
-
-// Obtener los límites del periodo actual.
-function obtenerPeriodoActual(periodo) {
-  const ahora = new Date()
-  const anio = ahora.getFullYear()
-
-  let inicio
-  let fin
-
-  if (periodo === 'mensual') {
-    const mes = ahora.getMonth()
-
-    inicio = new Date(anio, mes, 1)
-    fin = new Date(anio, mes + 1, 0)
-  } else {
-    inicio = new Date(anio, 0, 1)
-    fin = new Date(anio, 11, 31)
-  }
-
-  return {
-    inicio: formatearFechaLocal(inicio),
-    fin: formatearFechaLocal(fin)
-  }
-}
-
-// Calcular el gasto de un presupuesto en su periodo actual.
-function calcularGastado(presupuesto, registros) {
-  const { inicio, fin } = obtenerPeriodoActual(presupuesto.periodo)
-
-  return registros.reduce((total, registro) => {
-    const mismaCategoria =
-      String(registro.categoria_id) === String(presupuesto.categoria_id)
-
-    const esGasto = registro.tipo === 'gasto'
-    const fechaValida =
-      registro.fecha >= inicio && registro.fecha <= fin
-
-    if (mismaCategoria && esGasto && fechaValida) {
-      return total + Number(registro.importe)
-    }
-
-    return total
-  }, 0)
-}
 
 export default function Presupuestos() {
-  const [presupuestos, setPresupuestos] = useState([])
-  const [categorias, setCategorias] = useState([])
-  const [registros, setRegistros] = useState([])
+  const [presupuestos, setPresupuestos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [gastados, setGastados] = useState(new Map());
 
-  const [cargando, setCargando] = useState(true)
+  const [cargando, setCargando] = useState(true);
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false)
-  const [presupuestoEditar, setPresupuestoEditar] = useState(null)
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [presupuestoEditar, setPresupuestoEditar] = useState(null);
 
-  const [presupuestoEliminar, setPresupuestoEliminar] = useState(null)
-  const [eliminando, setEliminando] = useState(false)
+  const [presupuestoEliminar, setPresupuestoEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
 
-  const [mensaje, setMensaje] = useState('')
-  const [error, setError] = useState('')
+  const [mensaje, setMensaje] = useState("");
+  const [error, setError] = useState("");
 
   // Cargar los datos necesarios para los presupuestos.
   async function cargarDatos() {
     try {
-      setCargando(true)
-      setError('')
+      setCargando(true);
+      setError("");
 
-      const [
-        datosPresupuestos,
-        datosCategorias,
-        datosRegistros
-      ] = await Promise.all([
-        listarPresupuestos(),
-        listarCategorias(),
-        listarRegistros()
-      ])
+      const [datosPresupuestos, datosCategorias, datosGastados] =
+        await Promise.all([
+          listarPresupuestos(),
+          listarCategorias(),
+          listarGastadoPresupuestos(),
+        ]);
 
-      setPresupuestos(datosPresupuestos)
-      setCategorias(datosCategorias)
-      setRegistros(datosRegistros)
+      setPresupuestos(datosPresupuestos);
+      setCategorias(datosCategorias);
+      setGastados(datosGastados);
     } catch (err) {
-      setError(err.message || 'No se han podido cargar los presupuestos.')
+      setError(err.message || "No se han podido cargar los presupuestos.");
     } finally {
-      setCargando(false)
+      setCargando(false);
     }
   }
 
   useEffect(() => {
-    cargarDatos()
-  }, [])
+    async function iniciarCarga() {
+      await cargarDatos();
+    }
+
+    iniciarCarga();
+  }, []);
 
   // Añadir la categoría y el gasto calculado a cada presupuesto.
-  const presupuestosCalculados = presupuestos.map(presupuesto => {
+  const presupuestosCalculados = presupuestos.map((presupuesto) => {
     const categoria = categorias.find(
-      item => String(item.id) === String(presupuesto.categoria_id)
-    )
+      (item) => String(item.id) === String(presupuesto.categoria_id),
+    );
 
     return {
       ...presupuesto,
       categoria: categoria || null,
-      gastado: calcularGastado(presupuesto, registros)
-    }
-  })
+      gastado: gastados.get(String(presupuesto.id)) || 0,
+    };
+  });
 
   const totalLimites = presupuestosCalculados.reduce(
     (total, presupuesto) => total + Number(presupuesto.limite),
-    0
-  )
+    0,
+  );
 
   const totalGastado = presupuestosCalculados.reduce(
     (total, presupuesto) => total + Number(presupuesto.gastado),
-    0
-  )
+    0,
+  );
 
   // Abrir el formulario para crear un presupuesto.
   function abrirNuevoPresupuesto() {
-    setPresupuestoEditar(null)
-    setMensaje('')
-    setError('')
-    setMostrarFormulario(true)
+    setPresupuestoEditar(null);
+    setMensaje("");
+    setError("");
+    setMostrarFormulario(true);
   }
 
   // Abrir el formulario para editar un presupuesto.
   function abrirEditarPresupuesto(presupuesto) {
-    setPresupuestoEditar(presupuesto)
-    setMensaje('')
-    setError('')
-    setMostrarFormulario(true)
+    setPresupuestoEditar(presupuesto);
+    setMensaje("");
+    setError("");
+    setMostrarFormulario(true);
 
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
-    })
+      behavior: "smooth",
+    });
   }
 
   // Cerrar el formulario.
   function cerrarFormulario() {
-    setMostrarFormulario(false)
-    setPresupuestoEditar(null)
+    setMostrarFormulario(false);
+    setPresupuestoEditar(null);
   }
 
   // Crear o actualizar un presupuesto.
   async function guardarPresupuesto(datos) {
-    setError('')
-    setMensaje('')
+    setError("");
+    setMensaje("");
 
     if (presupuestoEditar) {
-      await actualizarPresupuesto(presupuestoEditar.id, datos)
-      setMensaje('Presupuesto actualizado correctamente.')
+      await actualizarPresupuesto(presupuestoEditar.id, datos);
+      setMensaje("Presupuesto actualizado correctamente.");
     } else {
-      await crearPresupuesto(datos)
-      setMensaje('Presupuesto creado correctamente.')
+      await crearPresupuesto(datos);
+      setMensaje("Presupuesto creado correctamente.");
     }
 
-    cerrarFormulario()
-    await cargarDatos()
+    cerrarFormulario();
+    await cargarDatos();
   }
 
   // Solicitar confirmación antes de eliminar.
   function solicitarEliminarPresupuesto(presupuesto) {
-    setPresupuestoEliminar(presupuesto)
-    setMensaje('')
-    setError('')
+    setPresupuestoEliminar(presupuesto);
+    setMensaje("");
+    setError("");
   }
 
   // Confirmar eliminación.
   async function confirmarEliminarPresupuesto() {
-    if (!presupuestoEliminar || eliminando) return
+    if (!presupuestoEliminar || eliminando) return;
 
     try {
-      setEliminando(true)
-      setError('')
+      setEliminando(true);
+      setError("");
 
-      await eliminarPresupuesto(presupuestoEliminar.id)
+      await eliminarPresupuesto(presupuestoEliminar.id);
 
-      setMensaje('Presupuesto eliminado correctamente.')
-      setPresupuestoEliminar(null)
+      setMensaje("Presupuesto eliminado correctamente.");
+      setPresupuestoEliminar(null);
 
-      await cargarDatos()
+      await cargarDatos();
     } catch (err) {
-      setError(err.message || 'No se ha podido eliminar el presupuesto.')
+      setError(err.message || "No se ha podido eliminar el presupuesto.");
     } finally {
-      setEliminando(false)
+      setEliminando(false);
     }
   }
 
@@ -220,8 +169,8 @@ export default function Presupuestos() {
       <div className="presupuestos-cabecera">
         <div>
           <p>
-            Establece límites de gasto por categoría y controla cuánto
-            has consumido durante el mes o el año.
+            Establece límites de gasto por categoría y controla cuánto has
+            consumido durante el mes o el año.
           </p>
         </div>
 
@@ -248,39 +197,33 @@ export default function Presupuestos() {
         </div>
       )}
 
-      {!cargando &&
-        !mostrarFormulario &&
-        presupuestosCalculados.length > 0 && (
-          <div className="presupuestos-resumen">
-            <div className="presupuestos-resumen-icono">
-              €
-            </div>
+      {!cargando && !mostrarFormulario && presupuestosCalculados.length > 0 && (
+        <div className="presupuestos-resumen">
+          <div className="presupuestos-resumen-icono">€</div>
 
-            <div className="presupuestos-resumen-informacion">
-              <span>Total gastado en categorías presupuestadas</span>
-              <strong>{formatoImporte.format(totalGastado)}</strong>
-            </div>
-
-            <div className="presupuestos-resumen-limite">
-              <span>Límites establecidos</span>
-              <strong>{formatoImporte.format(totalLimites)}</strong>
-            </div>
-
-            <span className="presupuestos-resumen-cantidad">
-              {presupuestosCalculados.length}{' '}
-              {presupuestosCalculados.length === 1
-                ? 'presupuesto'
-                : 'presupuestos'}
-            </span>
+          <div className="presupuestos-resumen-informacion">
+            <span>Total gastado en categorías presupuestadas</span>
+            <strong>{formatoImporte.format(totalGastado)}</strong>
           </div>
-        )}
+
+          <div className="presupuestos-resumen-limite">
+            <span>Límites establecidos</span>
+            <strong>{formatoImporte.format(totalLimites)}</strong>
+          </div>
+
+          <span className="presupuestos-resumen-cantidad">
+            {presupuestosCalculados.length}{" "}
+            {presupuestosCalculados.length === 1
+              ? "presupuesto"
+              : "presupuestos"}
+          </span>
+        </div>
+      )}
 
       {mostrarFormulario ? (
         <div className="presupuestos-formulario-contenedor">
           <h3>
-            {presupuestoEditar
-              ? 'Editar presupuesto'
-              : 'Nuevo presupuesto'}
+            {presupuestoEditar ? "Editar presupuesto" : "Nuevo presupuesto"}
           </h3>
 
           <PresupuestoFormulario
@@ -291,9 +234,7 @@ export default function Presupuestos() {
           />
         </div>
       ) : cargando ? (
-        <p className="presupuestos-cargando">
-          Cargando presupuestos...
-        </p>
+        <p className="presupuestos-cargando">Cargando presupuestos...</p>
       ) : (
         <PresupuestoLista
           presupuestos={presupuestosCalculados}
@@ -306,13 +247,10 @@ export default function Presupuestos() {
       {presupuestoEliminar && (
         <div
           className="presupuestos-modal-fondo"
-          onMouseDown={e => {
-            if (
-              e.target === e.currentTarget &&
-              !eliminando
-            ) {
-              setPresupuestoEliminar(null)
-              setError('')
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !eliminando) {
+              setPresupuestoEliminar(null);
+              setError("");
             }
           }}
         >
@@ -322,21 +260,20 @@ export default function Presupuestos() {
             aria-modal="true"
             aria-labelledby="presupuestos-modal-titulo"
           >
-            <h3 id="presupuestos-modal-titulo">
-              Eliminar presupuesto
-            </h3>
+            <h3 id="presupuestos-modal-titulo">Eliminar presupuesto</h3>
 
             <p>
-              ¿Estás seguro de que quieres eliminar el presupuesto de{' '}
+              ¿Estás seguro de que quieres eliminar el presupuesto de{" "}
               <strong>
-                {presupuestoEliminar.categoria?.nombre || 'esta categoría'}
-              </strong>?
+                {presupuestoEliminar.categoria?.nombre || "esta categoría"}
+              </strong>
+              ?
             </p>
 
             <p className="presupuestos-modal-aviso">
-              Se eliminará el límite establecido, pero no se borrará
-              ningún registro ni se modificará tu saldo bancario.
-              Esta acción no se puede deshacer.
+              Se eliminará el límite establecido, pero no se borrará ningún
+              registro ni se modificará tu saldo bancario. Esta acción no se
+              puede deshacer.
             </p>
 
             {error && (
@@ -350,8 +287,8 @@ export default function Presupuestos() {
                 type="button"
                 className="presupuestos-modal-cancelar"
                 onClick={() => {
-                  setPresupuestoEliminar(null)
-                  setError('')
+                  setPresupuestoEliminar(null);
+                  setError("");
                 }}
                 disabled={eliminando}
               >
@@ -364,12 +301,12 @@ export default function Presupuestos() {
                 onClick={confirmarEliminarPresupuesto}
                 disabled={eliminando}
               >
-                {eliminando ? 'Eliminando...' : 'Eliminar presupuesto'}
+                {eliminando ? "Eliminando..." : "Eliminar presupuesto"}
               </button>
             </div>
           </section>
         </div>
       )}
     </section>
-  )
+  );
 }

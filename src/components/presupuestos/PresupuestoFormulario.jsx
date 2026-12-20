@@ -1,111 +1,105 @@
-
-import { useEffect, useMemo, useState } from 'react'
-import './PresupuestoFormulario.css'
+import { useMemo, useState } from "react";
+import "./PresupuestoFormulario.css";
 
 export default function PresupuestoFormulario({
   presupuesto = null,
   categorias = [],
   onGuardar,
-  onCancelar
+  onCancelar,
 }) {
-  const [categoriaId, setCategoriaId] = useState('')
-  const [limite, setLimite] = useState('')
-  const [periodo, setPeriodo] = useState('mensual')
-  const [error, setError] = useState('')
-  const [guardando, setGuardando] = useState(false)
+  const [categoriaId, setCategoriaId] = useState(
+    presupuesto ? String(presupuesto.categoria_id) : "",
+  );
+  const [limite, setLimite] = useState(
+    presupuesto ? String(presupuesto.limite) : "",
+  );
+  const [periodo, setPeriodo] = useState(
+    presupuesto ? presupuesto.periodo : "mensual",
+  );
+  const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [presupuestoAnterior, setPresupuestoAnterior] = useState(presupuesto);
 
-  const modoEdicion = Boolean(presupuesto)
+  const modoEdicion = Boolean(presupuesto);
 
   const categoriasGasto = useMemo(
-    () => categorias.filter(categoria => categoria.tipo === 'gasto'),
-    [categorias]
-  )
+    () => categorias.filter((categoria) => categoria.tipo === "gasto"),
+    [categorias],
+  );
 
-  useEffect(() => {
-    if (presupuesto) {
-      setCategoriaId(String(presupuesto.categoria_id))
-      setLimite(String(presupuesto.limite))
-      setPeriodo(presupuesto.periodo)
-    } else {
-      setCategoriaId('')
-      setLimite('')
-      setPeriodo('mensual')
-    }
-
-    setError('')
-  }, [presupuesto])
+  // Si cambia el presupuesto que se edita, se cargan sus datos.
+  if (presupuesto !== presupuestoAnterior) {
+    setPresupuestoAnterior(presupuesto);
+    setCategoriaId(presupuesto ? String(presupuesto.categoria_id) : "");
+    setLimite(presupuesto ? String(presupuesto.limite) : "");
+    setPeriodo(presupuesto ? presupuesto.periodo : "mensual");
+    setError("");
+  }
 
   async function handleSubmit(e) {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
 
     if (!categoriaId) {
-      setError('Selecciona una categoría de gasto.')
-      return
+      setError("Selecciona una categoría de gasto.");
+      return;
     }
 
     if (
-      limite.trim() === '' ||
+      limite.trim() === "" ||
       !Number.isFinite(Number(limite)) ||
       Number(limite) <= 0
     ) {
-      setError('Introduce un límite válido mayor que cero.')
-      return
+      setError("Introduce un límite válido mayor que cero.");
+      return;
     }
 
-    if (!['mensual', 'anual'].includes(periodo)) {
-      setError('Selecciona un periodo válido.')
-      return
+    if (!["mensual", "anual"].includes(periodo)) {
+      setError("Selecciona un periodo válido.");
+      return;
     }
 
     try {
-      setGuardando(true)
+      setGuardando(true);
 
       await onGuardar({
         categoria_id: Number(categoriaId),
         limite: Number(limite),
-        periodo
-      })
+        periodo,
+      });
 
       if (!modoEdicion) {
-        setCategoriaId('')
-        setLimite('')
-        setPeriodo('mensual')
+        setCategoriaId("");
+        setLimite("");
+        setPeriodo("mensual");
       }
     } catch (err) {
-      setError(err.message || 'No se ha podido guardar el presupuesto.')
+      setError(err.message || "No se ha podido guardar el presupuesto.");
     } finally {
-      setGuardando(false)
+      setGuardando(false);
     }
   }
 
   return (
-    <form
-      className="presupuesto-formulario"
-      onSubmit={handleSubmit}
-    >
+    <form className="presupuesto-formulario" onSubmit={handleSubmit}>
       <div className="presupuesto-formulario-cabecera">
-        <h2>
-          {modoEdicion ? 'Editar presupuesto' : 'Nuevo presupuesto'}
-        </h2>
+        <h2>{modoEdicion ? "Editar presupuesto" : "Nuevo presupuesto"}</h2>
       </div>
 
       <div className="presupuesto-formulario-campos">
         <div className="presupuesto-formulario-campo">
-          <label htmlFor="presupuesto-categoria">
-            Categoría de gasto
-          </label>
+          <label htmlFor="presupuesto-categoria">Categoría de gasto</label>
 
           <select
             id="presupuesto-categoria"
             value={categoriaId}
-            onChange={e => setCategoriaId(e.target.value)}
+            onChange={(e) => setCategoriaId(e.target.value)}
             disabled={guardando}
             required
           >
             <option value="">Selecciona una categoría</option>
 
-            {categoriasGasto.map(categoria => (
+            {categoriasGasto.map((categoria) => (
               <option key={categoria.id} value={categoria.id}>
                 {categoria.nombre}
               </option>
@@ -120,9 +114,7 @@ export default function PresupuestoFormulario({
         </div>
 
         <div className="presupuesto-formulario-campo">
-          <label htmlFor="presupuesto-limite">
-            Límite del presupuesto (€)
-          </label>
+          <label htmlFor="presupuesto-limite">Límite del presupuesto (€)</label>
 
           <input
             id="presupuesto-limite"
@@ -130,7 +122,7 @@ export default function PresupuestoFormulario({
             min="0.01"
             step="0.01"
             value={limite}
-            onChange={e => setLimite(e.target.value)}
+            onChange={(e) => setLimite(e.target.value)}
             placeholder="Ej. 300"
             disabled={guardando}
             required
@@ -138,14 +130,12 @@ export default function PresupuestoFormulario({
         </div>
 
         <div className="presupuesto-formulario-campo">
-          <label htmlFor="presupuesto-periodo">
-            Periodo
-          </label>
+          <label htmlFor="presupuesto-periodo">Periodo</label>
 
           <select
             id="presupuesto-periodo"
             value={periodo}
-            onChange={e => setPeriodo(e.target.value)}
+            onChange={(e) => setPeriodo(e.target.value)}
             disabled={guardando}
             required
           >
@@ -172,10 +162,10 @@ export default function PresupuestoFormulario({
           disabled={guardando || categoriasGasto.length === 0}
         >
           {guardando
-            ? 'Guardando...'
+            ? "Guardando..."
             : modoEdicion
-              ? 'Guardar cambios'
-              : 'Crear presupuesto'}
+              ? "Guardar cambios"
+              : "Crear presupuesto"}
         </button>
 
         {modoEdicion && (
@@ -190,5 +180,5 @@ export default function PresupuestoFormulario({
         )}
       </div>
     </form>
-  )
+  );
 }

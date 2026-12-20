@@ -1,191 +1,185 @@
+import { useEffect, useMemo, useState } from "react";
+import { listarBancos } from "../../services/bancosService";
+import { listarCategorias } from "../../services/categoriasService";
+import "./RegistroFormulario.css";
+import { obtenerFechaActual } from "../../utils/fechas";
 
-import { useEffect, useMemo, useState } from 'react'
-import { listarBancos } from '../../services/bancosService'
-import { listarCategorias } from '../../services/categoriasService'
-import './RegistroFormulario.css'
-
-const formatoImporte = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR'
-})
+const formatoImporte = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 function aCentimos(importe) {
-  return Math.round(Number(importe || 0) * 100)
+  return Math.round(Number(importe || 0) * 100);
 }
 
 export default function RegistroFormulario({
   registro = null,
   onGuardar,
-  onCancelar
+  onCancelar,
 }) {
-  const modoEdicion = Boolean(registro)
+  const modoEdicion = Boolean(registro);
 
-  const [tipo, setTipo] = useState('gasto')
-  const [bancoId, setBancoId] = useState('')
-  const [categoriaId, setCategoriaId] = useState('')
-  const [importe, setImporte] = useState('')
-  const [fecha, setFecha] = useState(
-    new Date().toISOString().split('T')[0]
+  const [tipo, setTipo] = useState(registro ? registro.tipo : 'gasto')
+  const [bancoId, setBancoId] = useState(
+    registro ? String(registro.banco_id) : ''
   )
-  const [descripcion, setDescripcion] = useState('')
+  const [categoriaId, setCategoriaId] = useState(
+    registro ? String(registro.categoria_id) : ''
+  )
+  const [importe, setImporte] = useState(
+    registro ? String(registro.importe) : ''
+  )
+  const [fecha, setFecha] = useState(
+    registro ? registro.fecha : obtenerFechaActual()
+  )
+  const [descripcion, setDescripcion] = useState(
+    registro ? registro.descripcion || '' : ''
+  )
+  const [registroAnterior, setRegistroAnterior] = useState(registro)
+  const [bancos, setBancos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
 
-  const [bancos, setBancos] = useState([])
-  const [categorias, setCategorias] = useState([])
-
-  const [cargando, setCargando] = useState(true)
-  const [guardando, setGuardando] = useState(false)
-  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    let activa = true
+    let activa = true;
 
     async function cargarDatos() {
       try {
-        setCargando(true)
-        setError('')
+        setCargando(true);
+        setError("");
 
         const [datosBancos, datosCategorias] = await Promise.all([
           listarBancos(),
-          listarCategorias()
-        ])
+          listarCategorias(),
+        ]);
 
         if (activa) {
-          setBancos(datosBancos)
-          setCategorias(datosCategorias)
+          setBancos(datosBancos);
+          setCategorias(datosCategorias);
         }
       } catch (err) {
         if (activa) {
-          setError(err.message || 'No se han podido cargar los datos.')
+          setError(err.message || "No se han podido cargar los datos.");
         }
       } finally {
         if (activa) {
-          setCargando(false)
+          setCargando(false);
         }
       }
     }
 
-    cargarDatos()
+    cargarDatos();
 
     return () => {
-      activa = false
-    }
-  }, [])
+      activa = false;
+    };
+  }, []);
 
-  useEffect(() => {
-    if (registro) {
-      setTipo(registro.tipo)
-      setBancoId(String(registro.banco_id))
-      setCategoriaId(String(registro.categoria_id))
-      setImporte(String(registro.importe))
-      setFecha(registro.fecha)
-      setDescripcion(registro.descripcion || '')
-    } else {
-      setTipo('gasto')
-      setBancoId('')
-      setCategoriaId('')
-      setImporte('')
-      setFecha(new Date().toISOString().split('T')[0])
-      setDescripcion('')
-    }
-
+  // Si cambia el registro que se edita, se cargan sus datos.
+  if (registro !== registroAnterior) {
+    setRegistroAnterior(registro)
+    setTipo(registro ? registro.tipo : 'gasto')
+    setBancoId(registro ? String(registro.banco_id) : '')
+    setCategoriaId(registro ? String(registro.categoria_id) : '')
+    setImporte(registro ? String(registro.importe) : '')
+    setFecha(registro ? registro.fecha : obtenerFechaActual())
+    setDescripcion(registro ? registro.descripcion || '' : '')
     setError('')
-  }, [registro])
+  }
 
   const categoriasFiltradas = useMemo(() => {
-    return categorias.filter((categoria) => categoria.tipo === tipo)
-  }, [categorias, tipo])
+    return categorias.filter((categoria) => categoria.tipo === tipo);
+  }, [categorias, tipo]);
 
   const bancosFiltrados = useMemo(() => {
     return bancos.filter((banco) =>
-      tipo === 'ingreso'
-        ? banco.permite_ingresos
-        : banco.permite_gastos
-    )
-  }, [bancos, tipo])
+      tipo === "ingreso" ? banco.permite_ingresos : banco.permite_gastos,
+    );
+  }, [bancos, tipo]);
 
   const bancoSeleccionado = useMemo(() => {
-    return bancos.find(
-      (banco) => String(banco.id) === String(bancoId)
-    ) || null
-  }, [bancos, bancoId])
+    return bancos.find((banco) => String(banco.id) === String(bancoId)) || null;
+  }, [bancos, bancoId]);
 
   // Calcular el saldo disponible teniendo en cuenta
   // el movimiento original cuando se está editando.
   const saldoDisponibleCentimos = useMemo(() => {
-    if (!bancoSeleccionado) return 0
+    if (!bancoSeleccionado) return 0;
 
-    let saldo = aCentimos(bancoSeleccionado.saldo_actual)
+    let saldo = aCentimos(bancoSeleccionado.saldo_actual);
 
     if (
       registro &&
       String(registro.banco_id) === String(bancoSeleccionado.id)
     ) {
-      const movimientoAnterior = aCentimos(registro.importe)
+      const movimientoAnterior = aCentimos(registro.importe);
 
       const importeAnteriorFirmado =
-        registro.tipo === 'ingreso'
-          ? movimientoAnterior
-          : -movimientoAnterior
+        registro.tipo === "ingreso" ? movimientoAnterior : -movimientoAnterior;
 
-      saldo -= importeAnteriorFirmado
+      saldo -= importeAnteriorFirmado;
     }
 
-    return saldo
-  }, [bancoSeleccionado, registro])
+    return saldo;
+  }, [bancoSeleccionado, registro]);
 
-  const importeCentimos = aCentimos(importe)
+  const importeCentimos = aCentimos(importe);
 
   const saldoInsuficiente =
-    tipo === 'gasto' &&
-    importe.trim() !== '' &&
+    tipo === "gasto" &&
+    importe.trim() !== "" &&
     Number.isFinite(Number(importe)) &&
     Number(importe) > 0 &&
-    importeCentimos > saldoDisponibleCentimos
+    importeCentimos > saldoDisponibleCentimos;
 
   function handleCambiarTipo(nuevoTipo) {
-    setTipo(nuevoTipo)
-    setBancoId('')
-    setCategoriaId('')
-    setError('')
+    setTipo(nuevoTipo);
+    setBancoId("");
+    setCategoriaId("");
+    setError("");
   }
 
   async function handleSubmit(e) {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
 
     if (!bancoId) {
-      setError('Selecciona un banco.')
-      return
+      setError("Selecciona un banco.");
+      return;
     }
 
     if (!categoriaId) {
-      setError('Selecciona una categoría.')
-      return
+      setError("Selecciona una categoría.");
+      return;
     }
 
     if (
-      importe.trim() === '' ||
+      importe.trim() === "" ||
       !Number.isFinite(Number(importe)) ||
       Number(importe) <= 0
     ) {
-      setError('Introduce un importe mayor que cero.')
-      return
+      setError("Introduce un importe mayor que cero.");
+      return;
     }
 
     if (!fecha) {
-      setError('Selecciona una fecha.')
-      return
+      setError("Selecciona una fecha.");
+      return;
     }
 
     if (saldoInsuficiente) {
       setError(
-        'El saldo disponible de la cuenta no es suficiente para realizar este gasto.'
-      )
-      return
+        "El saldo disponible de la cuenta no es suficiente para realizar este gasto.",
+      );
+      return;
     }
 
     try {
-      setGuardando(true)
+      setGuardando(true);
 
       await onGuardar({
         banco_id: Number(bancoId),
@@ -193,12 +187,12 @@ export default function RegistroFormulario({
         tipo,
         importe: Number(importe),
         fecha,
-        descripcion: descripcion.trim()
-      })
+        descripcion: descripcion.trim(),
+      });
     } catch (err) {
-      setError(err.message || 'No se ha podido guardar el registro.')
+      setError(err.message || "No se ha podido guardar el registro.");
     } finally {
-      setGuardando(false)
+      setGuardando(false);
     }
   }
 
@@ -207,7 +201,7 @@ export default function RegistroFormulario({
       <p className="registro-formulario-estado">
         Cargando bancos y categorías...
       </p>
-    )
+    );
   }
 
   return (
@@ -247,9 +241,7 @@ export default function RegistroFormulario({
           </select>
 
           {bancosFiltrados.length === 0 && (
-            <small>
-              No tienes bancos que permitan esta operación.
-            </small>
+            <small>No tienes bancos que permitan esta operación.</small>
           )}
         </div>
 
@@ -257,28 +249,26 @@ export default function RegistroFormulario({
           <div className="registro-formulario-saldo">
             <div>
               <span>
-                {tipo === 'gasto'
-                  ? 'Saldo disponible para gastar'
-                  : 'Saldo actual de la cuenta'}
+                {tipo === "gasto"
+                  ? "Saldo disponible para gastar"
+                  : "Saldo actual de la cuenta"}
               </span>
 
               <strong
                 className={
-                  tipo === 'gasto' && saldoDisponibleCentimos < 0
-                    ? 'registro-formulario-saldo-negativo'
-                    : ''
+                  tipo === "gasto" && saldoDisponibleCentimos < 0
+                    ? "registro-formulario-saldo-negativo"
+                    : ""
                 }
               >
-                {formatoImporte.format(
-                  saldoDisponibleCentimos / 100
-                )}
+                {formatoImporte.format(saldoDisponibleCentimos / 100)}
               </strong>
             </div>
 
             <small>
-              {tipo === 'gasto'
-                ? 'El gasto no puede superar este importe.'
-                : 'El ingreso se añadirá al saldo de esta cuenta.'}
+              {tipo === "gasto"
+                ? "El gasto no puede superar este importe."
+                : "El ingreso se añadirá al saldo de esta cuenta."}
             </small>
           </div>
         )}
@@ -329,10 +319,11 @@ export default function RegistroFormulario({
           <div className="registro-formulario-aviso-saldo">
             <strong>Saldo insuficiente</strong>
             <span>
-              El gasto supera el saldo disponible en{' '}
+              El gasto supera el saldo disponible en{" "}
               {formatoImporte.format(
-                (importeCentimos - saldoDisponibleCentimos) / 100
-              )}.
+                (importeCentimos - saldoDisponibleCentimos) / 100,
+              )}
+              .
             </span>
           </div>
         )}
@@ -351,9 +342,7 @@ export default function RegistroFormulario({
         </div>
 
         <div className="registro-formulario-campo registro-formulario-campo-completo">
-          <label htmlFor="registro-descripcion">
-            Descripción (opcional)
-          </label>
+          <label htmlFor="registro-descripcion">Descripción (opcional)</label>
 
           <textarea
             id="registro-descripcion"
@@ -374,11 +363,7 @@ export default function RegistroFormulario({
       )}
 
       <div className="registro-formulario-acciones">
-        <button
-          type="button"
-          onClick={onCancelar}
-          disabled={guardando}
-        >
+        <button type="button" onClick={onCancelar} disabled={guardando}>
           Cancelar
         </button>
 
@@ -392,12 +377,12 @@ export default function RegistroFormulario({
           }
         >
           {guardando
-            ? 'Guardando...'
+            ? "Guardando..."
             : modoEdicion
-              ? 'Guardar cambios'
-              : 'Guardar registro'}
+              ? "Guardar cambios"
+              : "Guardar registro"}
         </button>
       </div>
     </form>
-  )
+  );
 }

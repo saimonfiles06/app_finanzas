@@ -55,7 +55,11 @@ export default function Inversiones() {
   }
 
   useEffect(() => {
-    cargarDatos()
+    async function iniciarCarga() {
+      await cargarDatos()
+    }
+
+    iniciarCarga()
   }, [])
 
   // Abrir el formulario para crear una inversión.

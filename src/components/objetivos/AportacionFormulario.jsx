@@ -1,5 +1,4 @@
-
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import './AportacionFormulario.css'
 
 function obtenerFechaActual() {
@@ -23,14 +22,25 @@ export default function AportacionFormulario({
   onGuardar,
   onCancelar
 }) {
-  const [objetivoId, setObjetivoId] = useState('')
-  const [bancoId, setBancoId] = useState('')
-  const [importe, setImporte] = useState('')
-  const [fecha, setFecha] = useState(obtenerFechaActual())
-  const [descripcion, setDescripcion] = useState('')
+  const [objetivoId, setObjetivoId] = useState(
+    aportacion ? String(aportacion.objetivo_id) : ''
+  )
+  const [bancoId, setBancoId] = useState(
+    aportacion ? String(aportacion.banco_id) : ''
+  )
+  const [importe, setImporte] = useState(
+    aportacion ? String(aportacion.importe) : ''
+  )
+  const [fecha, setFecha] = useState(
+    aportacion ? aportacion.fecha : obtenerFechaActual()
+  )
+  const [descripcion, setDescripcion] = useState(
+    aportacion ? aportacion.descripcion || '' : ''
+  )
 
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [aportacionAnterior, setAportacionAnterior] = useState(aportacion)
 
   const modoEdicion = Boolean(aportacion)
 
@@ -41,23 +51,16 @@ export default function AportacionFormulario({
     [bancos]
   )
 
-  useEffect(() => {
-    if (aportacion) {
-      setObjetivoId(String(aportacion.objetivo_id))
-      setBancoId(String(aportacion.banco_id))
-      setImporte(String(aportacion.importe))
-      setFecha(aportacion.fecha)
-      setDescripcion(aportacion.descripcion || '')
-    } else {
-      setObjetivoId('')
-      setBancoId('')
-      setImporte('')
-      setFecha(obtenerFechaActual())
-      setDescripcion('')
-    }
-
+  // Si cambia la aportación que se edita, se cargan sus datos.
+  if (aportacion !== aportacionAnterior) {
+    setAportacionAnterior(aportacion)
+    setObjetivoId(aportacion ? String(aportacion.objetivo_id) : '')
+    setBancoId(aportacion ? String(aportacion.banco_id) : '')
+    setImporte(aportacion ? String(aportacion.importe) : '')
+    setFecha(aportacion ? aportacion.fecha : obtenerFechaActual())
+    setDescripcion(aportacion ? aportacion.descripcion || '' : '')
     setError('')
-  }, [aportacion])
+  }
 
   const bancoSeleccionado = bancosPermitidos.find(
     banco => String(banco.id) === bancoId

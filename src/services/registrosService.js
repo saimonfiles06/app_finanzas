@@ -76,18 +76,34 @@ function gestionarError(error) {
 }
 
 // Obtener todos los registros del usuario autenticado.
+// Se piden por páginas para no toparse con el límite de 1000 filas.
 export async function listarRegistros() {
-  const { data, error } = await supabase
-    .from('registros')
-    .select(CAMPOS_REGISTRO)
-    .order('fecha', { ascending: false })
-    .order('fecha_creacion', { ascending: false })
+  const TAMANO_PAGINA = 1000
+  let resultados = []
+  let desde = 0
 
-  if (error) gestionarError(error)
+  while (true) {
+    const { data, error } = await supabase
+      .from('registros')
+      .select(CAMPOS_REGISTRO)
+      .order('fecha', { ascending: false })
+      .order('fecha_creacion', { ascending: false })
+      .order('id', { ascending: false })
+      .range(desde, desde + TAMANO_PAGINA - 1)
 
-  return data
+    if (error) gestionarError(error)
+
+    resultados = resultados.concat(data || [])
+
+    if (!data || data.length < TAMANO_PAGINA) {
+      break
+    }
+
+    desde += TAMANO_PAGINA
+  }
+
+  return resultados
 }
-
 // Crear un registro.
 export async function crearRegistro(datos) {
   validarRegistro(datos)

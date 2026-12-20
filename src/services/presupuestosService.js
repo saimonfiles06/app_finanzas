@@ -62,7 +62,18 @@ function gestionarError(error) {
       )
   }
 }
+// Obtener lo gastado en el periodo actual por cada presupuesto (calculado en la base de datos).
+export async function listarGastadoPresupuestos() {
+  const { data, error } = await supabase
+    .from('v_presupuestos')
+    .select('id, gastado')
 
+  if (error) gestionarError(error)
+
+  return new Map(
+    (data || []).map((fila) => [String(fila.id), Number(fila.gastado)])
+  )
+}
 // Obtener los presupuestos del usuario autenticado.
 export async function listarPresupuestos() {
   const { data, error } = await supabase

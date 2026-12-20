@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import './CategoriaFormulario.css'
 
 export default function CategoriaFormulario({
@@ -7,25 +6,21 @@ export default function CategoriaFormulario({
   onGuardar,
   onCancelar
 }) {
-  const [nombre, setNombre] = useState('')
-  const [tipo, setTipo] = useState('gasto')
+  const [nombre, setNombre] = useState(categoria ? categoria.nombre : '')
+  const [tipo, setTipo] = useState(categoria ? categoria.tipo : 'gasto')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [categoriaAnterior, setCategoriaAnterior] = useState(categoria)
 
   const modoEdicion = Boolean(categoria)
 
-  // Cargar los datos cuando se edita una categoría.
-  useEffect(() => {
-    if (categoria) {
-      setNombre(categoria.nombre)
-      setTipo(categoria.tipo)
-    } else {
-      setNombre('')
-      setTipo('gasto')
-    }
-
+  // Si cambia la categoría que se edita, se cargan sus datos.
+  if (categoria !== categoriaAnterior) {
+    setCategoriaAnterior(categoria)
+    setNombre(categoria ? categoria.nombre : '')
+    setTipo(categoria ? categoria.tipo : 'gasto')
     setError('')
-  }, [categoria])
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()

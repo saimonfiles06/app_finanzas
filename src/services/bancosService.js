@@ -72,60 +72,23 @@ function gestionarError(error) {
 function convertirACentimos(importe) {
   return Math.round(Number(importe) * 100)
 }
-
-// Listar bancos activos y calcular su saldo actual.
+// Listar bancos activos con su saldo actual (calculado en la base de datos).
 export async function listarBancos() {
-  const { data: bancos, error: errorBancos } = await supabase
-    .from('bancos')
-    .select(CAMPOS_BANCO)
+  const { data, error } = await supabase
+    .from('v_saldos_bancos')
+    .select(
+      'id, nombre, saldo_inicial, fecha_inicial, permite_ingresos, permite_gastos, eliminado, saldo_actual'
+    )
     .eq('eliminado', false)
     .order('nombre', { ascending: true })
 
-  if (errorBancos) gestionarError(errorBancos)
+  if (error) gestionarError(error)
 
-  if (!bancos || bancos.length === 0) {
-    return []
-  }
-
-  // Obtener todos los movimientos bancarios del usuario.
-  const { data: movimientos, error: errorMovimientos } = await supabase
-    .from('movimientos_bancos')
-    .select('banco_id, importe')
-
-  if (errorMovimientos) gestionarError(errorMovimientos)
-
-  // Agrupar los importes por banco.
-  const saldosMovimientos = new Map()
-
-  movimientos.forEach((movimiento) => {
-    const bancoId = String(movimiento.banco_id)
-    const importeCentimos = convertirACentimos(movimiento.importe)
-
-    const acumulado = saldosMovimientos.get(bancoId) || 0
-
-    saldosMovimientos.set(
-      bancoId,
-      acumulado + importeCentimos
-    )
-  })
-
-  // Calcular el saldo actual de cada banco.
-  return bancos.map((banco) => {
-    const saldoInicialCentimos = convertirACentimos(
-      banco.saldo_inicial
-    )
-
-    const movimientosCentimos =
-      saldosMovimientos.get(String(banco.id)) || 0
-
-    const saldoActualCentimos =
-      saldoInicialCentimos + movimientosCentimos
-
-    return {
-      ...banco,
-      saldo_actual: saldoActualCentimos / 100
-    }
-  })
+  return (data || []).map((banco) => ({
+    ...banco,
+    saldo_inicial: Number(banco.saldo_inicial),
+    saldo_actual: Number(banco.saldo_actual)
+  }))
 }
 
 // Crear un banco.

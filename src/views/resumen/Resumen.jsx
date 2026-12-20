@@ -1,193 +1,178 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
 import {
   listarPeriodosResumen,
-  obtenerResumen
-} from '../../services/resumenService'
+  obtenerResumen,
+} from "../../services/resumenService";
 
-import ResumenGraficos from '../../components/resumen/ResumenGraficos'
+import ResumenGraficos from "../../components/resumen/ResumenGraficos";
 
-import './Resumen.css'
+import "./Resumen.css";
 
-const formatoImporte = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR'
-})
+const formatoImporte = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 function formatearPeriodo(periodo, rango) {
-  if (rango === 'anual') return periodo
+  if (rango === "anual") return periodo;
 
-  const [anio, mes] = periodo.split('-').map(Number)
-  const fecha = new Date(Date.UTC(anio, mes - 1, 1))
+  const [anio, mes] = periodo.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, 1));
 
-  return new Intl.DateTimeFormat('es-ES', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC'
-  }).format(fecha)
+  return new Intl.DateTimeFormat("es-ES", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(fecha);
 }
 
 function Indicador({ titulo, importe, tipo }) {
   return (
     <article className={`resumen-indicador resumen-indicador-${tipo}`}>
-      <span className="resumen-indicador-titulo">
-        {titulo}
-      </span>
+      <span className="resumen-indicador-titulo">{titulo}</span>
 
       <strong className="resumen-indicador-importe">
         {formatoImporte.format(importe)}
       </strong>
     </article>
-  )
+  );
 }
 
 export default function Resumen() {
-  const [rango, setRango] = useState('mensual')
+  const [rango, setRango] = useState("mensual");
 
   const [periodos, setPeriodos] = useState({
     meses: [],
-    anios: []
-  })
+    anios: [],
+  });
 
-  const [periodo, setPeriodo] = useState('')
-  const [resumen, setResumen] = useState(null)
+  const [periodo, setPeriodo] = useState("");
+  const [resumenCargado, setResumen] = useState(null);
 
-  const [cargandoInicial, setCargandoInicial] = useState(true)
-  const [cargandoResumen, setCargandoResumen] = useState(false)
+  const [cargandoInicial, setCargandoInicial] = useState(true);
+  const [cargandoResumen, setCargandoResumen] = useState(false);
 
-  const [error, setError] = useState('')
+  const [error, setError] = useState("");
 
   // Cargar los periodos disponibles.
   useEffect(() => {
-    let activo = true
+    let activo = true;
 
     async function cargarPeriodos() {
       try {
-        setCargandoInicial(true)
-        setError('')
+        setCargandoInicial(true);
+        setError("");
 
-        const datos = await listarPeriodosResumen()
+        const datos = await listarPeriodosResumen();
 
-        if (!activo) return
+        if (!activo) return;
 
-        setPeriodos(datos)
+        setPeriodos(datos);
 
-        const fechaActual = new Date()
+        const fechaActual = new Date();
 
         const mesActual = [
           fechaActual.getFullYear(),
-          String(fechaActual.getMonth() + 1).padStart(2, '0')
-        ].join('-')
+          String(fechaActual.getMonth() + 1).padStart(2, "0"),
+        ].join("-");
 
         const periodoInicial = datos.meses.includes(mesActual)
           ? mesActual
-          : datos.meses[0] || ''
+          : datos.meses[0] || "";
 
-        setPeriodo(periodoInicial)
+        setPeriodo(periodoInicial);
       } catch (err) {
         if (activo) {
-          setError(
-            err.message || 'No se han podido cargar los periodos.'
-          )
+          setError(err.message || "No se han podido cargar los periodos.");
         }
       } finally {
-        if (activo) setCargandoInicial(false)
+        if (activo) setCargandoInicial(false);
       }
     }
 
-    cargarPeriodos()
+    cargarPeriodos();
 
     return () => {
-      activo = false
-    }
-  }, [])
+      activo = false;
+    };
+  }, []);
 
   // Consultar los datos al cambiar el rango o el periodo.
   useEffect(() => {
-    if (!periodo) {
-      setResumen(null)
-      return
-    }
+    if (!periodo) return;
 
-    let activo = true
+    let activo = true;
 
     async function cargarResumen() {
       try {
-        setCargandoResumen(true)
-        setError('')
+        setCargandoResumen(true);
+        setError("");
 
         const resultado = await obtenerResumen({
           rango,
-          periodo
-        })
+          periodo,
+        });
 
         if (activo) {
-          setResumen(resultado)
+          setResumen(resultado);
         }
       } catch (err) {
         if (activo) {
-          setResumen(null)
-          setError(
-            err.message || 'No se ha podido obtener el resumen.'
-          )
+          setResumen(null);
+          setError(err.message || "No se ha podido obtener el resumen.");
         }
       } finally {
-        if (activo) setCargandoResumen(false)
+        if (activo) setCargandoResumen(false);
       }
     }
 
-    cargarResumen()
+    cargarResumen();
 
     return () => {
-      activo = false
-    }
-  }, [rango, periodo])
-
-  const periodosDisponibles = rango === 'mensual'
-    ? periodos.meses
-    : periodos.anios
+      activo = false;
+    };
+  }, [rango, periodo]);
+  // Sin periodo seleccionado no se muestra ningún resumen.
+  const resumen = periodo ? resumenCargado : null
+  const periodosDisponibles =
+    rango === "mensual" ? periodos.meses : periodos.anios;
 
   function cambiarRango(nuevoRango) {
-    setRango(nuevoRango)
+    setRango(nuevoRango);
 
-    const nuevosPeriodos = nuevoRango === 'mensual'
-      ? periodos.meses
-      : periodos.anios
+    const nuevosPeriodos =
+      nuevoRango === "mensual" ? periodos.meses : periodos.anios;
 
-    setPeriodo(nuevosPeriodos[0] || '')
+    setPeriodo(nuevosPeriodos[0] || "");
   }
 
   if (cargandoInicial) {
     return (
       <section className="resumen">
-        <p className="resumen-estado">
-          Cargando resumen financiero...
-        </p>
+        <p className="resumen-estado">Cargando resumen financiero...</p>
       </section>
-    )
+    );
   }
 
   return (
     <section className="resumen">
       <header className="resumen-cabecera">
         <p>
-          Consulta la situación general de tus finanzas,
-          tus operaciones y la evolución de tu patrimonio.
+          Consulta la situación general de tus finanzas, tus operaciones y la
+          evolución de tu patrimonio.
         </p>
       </header>
 
       {/* Filtros */}
       <div className="resumen-filtros">
         <div className="resumen-filtro">
-          <label htmlFor="resumen-rango">
-            Periodo
-          </label>
+          <label htmlFor="resumen-rango">Periodo</label>
 
           <select
             id="resumen-rango"
             value={rango}
-            onChange={e => cambiarRango(e.target.value)}
+            onChange={(e) => cambiarRango(e.target.value)}
           >
             <option value="mensual">Mensual</option>
             <option value="anual">Anual</option>
@@ -196,16 +181,16 @@ export default function Resumen() {
 
         <div className="resumen-filtro">
           <label htmlFor="resumen-periodo">
-            {rango === 'mensual' ? 'Mes' : 'Año'}
+            {rango === "mensual" ? "Mes" : "Año"}
           </label>
 
           <select
             id="resumen-periodo"
             value={periodo}
-            onChange={e => setPeriodo(e.target.value)}
+            onChange={(e) => setPeriodo(e.target.value)}
             disabled={periodosDisponibles.length === 0}
           >
-            {periodosDisponibles.map(item => (
+            {periodosDisponibles.map((item) => (
               <option key={item} value={item}>
                 {formatearPeriodo(item, rango)}
               </option>
@@ -221,9 +206,7 @@ export default function Resumen() {
       )}
 
       {cargandoResumen ? (
-        <p className="resumen-estado">
-          Actualizando resumen financiero...
-        </p>
+        <p className="resumen-estado">Actualizando resumen financiero...</p>
       ) : resumen ? (
         <>
           {/* Operaciones del periodo */}
@@ -231,9 +214,7 @@ export default function Resumen() {
             <div className="resumen-seccion-cabecera">
               <h2>Operaciones del periodo</h2>
 
-              <span>
-                {formatearPeriodo(periodo, rango)}
-              </span>
+              <span>{formatearPeriodo(periodo, rango)}</span>
             </div>
 
             <div className="resumen-indicadores">
@@ -295,5 +276,5 @@ export default function Resumen() {
         </>
       ) : null}
     </section>
-  )
+  );
 }

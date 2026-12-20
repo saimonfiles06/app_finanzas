@@ -1,44 +1,59 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import './ObjetivoFormulario.css'
+// Valores del formulario según se cree o se edite un objetivo.
+function valoresIniciales(objetivo) {
+  if (!objetivo) {
+    return {
+      nombre: '',
+      cantidadObjetivo: '',
+      fechaObjetivo: '',
+      configurado: true,
+      esFondoEmergencia: false
+    }
+  }
 
+  return {
+    nombre: objetivo.nombre || '',
+    cantidadObjetivo: objetivo.configurado
+      ? String(objetivo.cantidad_objetivo)
+      : '',
+    fechaObjetivo: objetivo.fecha_objetivo || '',
+    configurado: Boolean(objetivo.configurado),
+    esFondoEmergencia: Boolean(objetivo.es_fondo_emergencia)
+  }
+}
 export default function ObjetivoFormulario({
   objetivo = null,
   onGuardar,
   onCancelar
 }) {
-  const [nombre, setNombre] = useState('')
-  const [cantidadObjetivo, setCantidadObjetivo] = useState('')
-  const [fechaObjetivo, setFechaObjetivo] = useState('')
-  const [configurado, setConfigurado] = useState(true)
-  const [esFondoEmergencia, setEsFondoEmergencia] = useState(false)
+  const inicial = valoresIniciales(objetivo)
+
+  const [nombre, setNombre] = useState(inicial.nombre)
+  const [cantidadObjetivo, setCantidadObjetivo] = useState(inicial.cantidadObjetivo)
+  const [fechaObjetivo, setFechaObjetivo] = useState(inicial.fechaObjetivo)
+  const [configurado, setConfigurado] = useState(inicial.configurado)
+  const [esFondoEmergencia, setEsFondoEmergencia] = useState(inicial.esFondoEmergencia)
 
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [objetivoAnterior, setObjetivoAnterior] = useState(objetivo)
 
   const modoEdicion = Boolean(objetivo)
 
-  useEffect(() => {
-    if (objetivo) {
-      setNombre(objetivo.nombre || '')
-      setCantidadObjetivo(
-        objetivo.configurado
-          ? String(objetivo.cantidad_objetivo)
-          : ''
-      )
-      setFechaObjetivo(objetivo.fecha_objetivo || '')
-      setConfigurado(Boolean(objetivo.configurado))
-      setEsFondoEmergencia(Boolean(objetivo.es_fondo_emergencia))
-    } else {
-      setNombre('')
-      setCantidadObjetivo('')
-      setFechaObjetivo('')
-      setConfigurado(true)
-      setEsFondoEmergencia(false)
-    }
+  // Si cambia el objetivo que se edita, se cargan sus datos.
+  if (objetivo !== objetivoAnterior) {
+    const valores = valoresIniciales(objetivo)
 
+    setObjetivoAnterior(objetivo)
+    setNombre(valores.nombre)
+    setCantidadObjetivo(valores.cantidadObjetivo)
+    setFechaObjetivo(valores.fechaObjetivo)
+    setConfigurado(valores.configurado)
+    setEsFondoEmergencia(valores.esFondoEmergencia)
     setError('')
-  }, [objetivo])
+  }
 
   function handleFondoEmergencia(checked) {
     setEsFondoEmergencia(checked)

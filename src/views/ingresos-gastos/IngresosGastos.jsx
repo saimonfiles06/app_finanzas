@@ -1,78 +1,63 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
 import {
   listarPeriodosIngresosGastos,
-  obtenerAnalisisIngresosGastos
-} from '../../services/analisisIngresosGastosService'
+  obtenerAnalisisIngresosGastos,
+} from "../../services/analisisIngresosGastosService";
 
-import { listarBancos } from '../../services/bancosService'
+import { listarBancos } from "../../services/bancosService";
 
-import './IngresosGastos.css'
+import "./IngresosGastos.css";
 
-const formatoImporte = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR'
-})
+const formatoImporte = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
-const formatoPorcentaje = new Intl.NumberFormat('es-ES', {
+const formatoPorcentaje = new Intl.NumberFormat("es-ES", {
   minimumFractionDigits: 1,
-  maximumFractionDigits: 1
-})
+  maximumFractionDigits: 1,
+});
 
 function formatearPeriodo(periodo, rango) {
-  if (rango === 'anual') return periodo
+  if (rango === "anual") return periodo;
 
-  const [anio, mes] = periodo.split('-').map(Number)
+  const [anio, mes] = periodo.split("-").map(Number);
 
-  const fecha = new Date(Date.UTC(anio, mes - 1, 1))
+  const fecha = new Date(Date.UTC(anio, mes - 1, 1));
 
-  return new Intl.DateTimeFormat('es-ES', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC'
-  }).format(fecha)
+  return new Intl.DateTimeFormat("es-ES", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(fecha);
 }
 
 function formatearVariacion(variacion) {
   if (variacion.porcentaje === null) {
-    return 'Sin referencia anterior'
+    return "Sin referencia anterior";
   }
 
-  const signo = variacion.diferencia > 0
-    ? '+'
-    : variacion.diferencia < 0
-      ? '−'
-      : ''
+  const signo =
+    variacion.diferencia > 0 ? "+" : variacion.diferencia < 0 ? "−" : "";
 
   return `${signo}${formatoImporte.format(
-    Math.abs(variacion.diferencia)
-  )} (${signo}${formatoPorcentaje.format(
-    Math.abs(variacion.porcentaje)
-  )} %)`
+    Math.abs(variacion.diferencia),
+  )} (${signo}${formatoPorcentaje.format(Math.abs(variacion.porcentaje))} %)`;
 }
 
 function obtenerClaseVariacion(valor, invertir = false) {
-  if (valor === 0) return 'neutral'
+  if (valor === 0) return "neutral";
 
-  const favorable = invertir ? valor < 0 : valor > 0
+  const favorable = invertir ? valor < 0 : valor > 0;
 
-  return favorable ? 'favorable' : 'desfavorable'
+  return favorable ? "favorable" : "desfavorable";
 }
 
-function Indicador({
-  titulo,
-  importe,
-  variacion,
-  tipo,
-  descripcion
-}) {
+function Indicador({ titulo, importe, variacion, tipo, descripcion }) {
   const clase = variacion
-    ? obtenerClaseVariacion(
-        variacion.diferencia,
-        tipo === 'gasto'
-      )
-    : 'neutral'
+    ? obtenerClaseVariacion(variacion.diferencia, tipo === "gasto")
+    : "neutral";
 
   return (
     <article className={`ig-indicador ig-indicador-${tipo}`}>
@@ -90,20 +75,13 @@ function Indicador({
       )}
 
       {descripcion && (
-        <span className="ig-indicador-descripcion">
-          {descripcion}
-        </span>
+        <span className="ig-indicador-descripcion">{descripcion}</span>
       )}
     </article>
-  )
+  );
 }
 
-function DesgloseCategorias({
-  titulo,
-  categorias,
-  total,
-  tipo
-}) {
+function DesgloseCategorias({ titulo, categorias, total, tipo }) {
   return (
     <section className="ig-categorias">
       <div className="ig-categorias-cabecera">
@@ -112,29 +90,22 @@ function DesgloseCategorias({
       </div>
 
       {categorias.length === 0 ? (
-        <p className="ig-sin-categorias">
-          No hay operaciones en este periodo.
-        </p>
+        <p className="ig-sin-categorias">No hay operaciones en este periodo.</p>
       ) : (
         <div className="ig-categorias-lista">
-          {categorias.map(categoria => (
-            <article
-              className="ig-categoria"
-              key={categoria.id}
-            >
+          {categorias.map((categoria) => (
+            <article className="ig-categoria" key={categoria.id}>
               <div className="ig-categoria-informacion">
                 <strong>{categoria.nombre}</strong>
 
-                <span>
-                  {formatoImporte.format(categoria.importe)}
-                </span>
+                <span>{formatoImporte.format(categoria.importe)}</span>
               </div>
 
               <div className="ig-categoria-barra-fondo">
                 <div
                   className={`ig-categoria-barra ig-categoria-barra-${tipo}`}
                   style={{
-                    width: `${Math.min(categoria.porcentaje, 100)}%`
+                    width: `${Math.min(categoria.porcentaje, 100)}%`,
                   }}
                 />
               </div>
@@ -147,148 +118,134 @@ function DesgloseCategorias({
         </div>
       )}
     </section>
-  )
+  );
 }
 
 export default function IngresosGastos() {
-  const [rango, setRango] = useState('mensual')
+  const [rango, setRango] = useState("mensual");
   const [periodos, setPeriodos] = useState({
     meses: [],
-    anios: []
-  })
+    anios: [],
+  });
 
-  const [periodo, setPeriodo] = useState('')
-  const [bancos, setBancos] = useState([])
-  const [bancoId, setBancoId] = useState('')
+  const [periodo, setPeriodo] = useState("");
+  const [bancos, setBancos] = useState([]);
+  const [bancoId, setBancoId] = useState("");
 
-  const [analisis, setAnalisis] = useState(null)
+  const [analisisCargado, setAnalisis] = useState(null);
 
-  const [cargandoInicial, setCargandoInicial] = useState(true)
-  const [cargandoAnalisis, setCargandoAnalisis] = useState(false)
+  const [cargandoInicial, setCargandoInicial] = useState(true);
+  const [cargandoAnalisis, setCargandoAnalisis] = useState(false);
 
-  const [error, setError] = useState('')
+  const [error, setError] = useState("");
 
   // Cargar periodos y bancos disponibles.
   useEffect(() => {
-    let activo = true
+    let activo = true;
 
     async function cargarDatosIniciales() {
       try {
-        setCargandoInicial(true)
-        setError('')
+        setCargandoInicial(true);
+        setError("");
 
-        const [
-          datosPeriodos,
-          datosBancos
-        ] = await Promise.all([
+        const [datosPeriodos, datosBancos] = await Promise.all([
           listarPeriodosIngresosGastos(),
-          listarBancos()
-        ])
+          listarBancos(),
+        ]);
 
-        if (!activo) return
+        if (!activo) return;
 
-        setPeriodos(datosPeriodos)
-        setBancos(datosBancos)
+        setPeriodos(datosPeriodos);
+        setBancos(datosBancos);
 
-        const fechaActual = new Date()
+        const fechaActual = new Date();
         const mesActual = [
           fechaActual.getFullYear(),
-          String(fechaActual.getMonth() + 1).padStart(2, '0')
-        ].join('-')
+          String(fechaActual.getMonth() + 1).padStart(2, "0"),
+        ].join("-");
 
         const periodoInicial = datosPeriodos.meses.includes(mesActual)
           ? mesActual
-          : datosPeriodos.meses[0] || ''
+          : datosPeriodos.meses[0] || "";
 
-        setPeriodo(periodoInicial)
+        setPeriodo(periodoInicial);
       } catch (err) {
         if (activo) {
-          setError(
-            err.message || 'No se han podido cargar los datos.'
-          )
+          setError(err.message || "No se han podido cargar los datos.");
         }
       } finally {
-        if (activo) setCargandoInicial(false)
+        if (activo) setCargandoInicial(false);
       }
     }
 
-    cargarDatosIniciales()
+    cargarDatosIniciales();
 
     return () => {
-      activo = false
-    }
-  }, [])
+      activo = false;
+    };
+  }, []);
 
   // Consultar el análisis al cambiar los filtros.
   useEffect(() => {
-    if (!periodo) {
-      setAnalisis(null)
-      return
-    }
+    if (!periodo) return;
 
-    let activo = true
+    let activo = true;
 
     async function cargarAnalisis() {
       try {
-        setCargandoAnalisis(true)
-        setError('')
+        setCargandoAnalisis(true);
+        setError("");
 
         const resultado = await obtenerAnalisisIngresosGastos({
           rango,
           periodo,
-          bancoId
-        })
+          bancoId,
+        });
 
-        if (activo) setAnalisis(resultado)
+        if (activo) setAnalisis(resultado);
       } catch (err) {
         if (activo) {
-          setAnalisis(null)
-          setError(
-            err.message || 'No se ha podido obtener el análisis.'
-          )
+          setAnalisis(null);
+          setError(err.message || "No se ha podido obtener el análisis.");
         }
       } finally {
-        if (activo) setCargandoAnalisis(false)
+        if (activo) setCargandoAnalisis(false);
       }
     }
 
-    cargarAnalisis()
+    cargarAnalisis();
 
     return () => {
-      activo = false
-    }
-  }, [rango, periodo, bancoId])
-
-  const periodosDisponibles = rango === 'mensual'
-    ? periodos.meses
-    : periodos.anios
+      activo = false;
+    };
+  }, [rango, periodo, bancoId]);
+  // Sin periodo seleccionado no se muestra ningún análisis.
+  const analisis = periodo ? analisisCargado : null
+  const periodosDisponibles =
+    rango === "mensual" ? periodos.meses : periodos.anios;
 
   function cambiarRango(nuevoRango) {
-    setRango(nuevoRango)
+    setRango(nuevoRango);
 
-    const nuevosPeriodos = nuevoRango === 'mensual'
-      ? periodos.meses
-      : periodos.anios
+    const nuevosPeriodos =
+      nuevoRango === "mensual" ? periodos.meses : periodos.anios;
 
-    setPeriodo(nuevosPeriodos[0] || '')
+    setPeriodo(nuevosPeriodos[0] || "");
   }
 
   if (cargandoInicial) {
     return (
       <section className="ingresos-gastos">
-        <p className="ig-estado">
-          Cargando análisis financiero...
-        </p>
+        <p className="ig-estado">Cargando análisis financiero...</p>
       </section>
-    )
+    );
   }
 
   return (
     <section className="ingresos-gastos">
       <header className="ig-cabecera">
         <p>
-          Analiza tus ingresos, gastos y balance por periodo,
-          categoría y banco.
+          Analiza tus ingresos, gastos y balance por periodo, categoría y banco.
         </p>
       </header>
 
@@ -299,7 +256,7 @@ export default function IngresosGastos() {
           <select
             id="ig-rango"
             value={rango}
-            onChange={e => cambiarRango(e.target.value)}
+            onChange={(e) => cambiarRango(e.target.value)}
           >
             <option value="mensual">Mensual</option>
             <option value="anual">Anual</option>
@@ -308,16 +265,16 @@ export default function IngresosGastos() {
 
         <div className="ig-filtro">
           <label htmlFor="ig-periodo">
-            {rango === 'mensual' ? 'Mes' : 'Año'}
+            {rango === "mensual" ? "Mes" : "Año"}
           </label>
 
           <select
             id="ig-periodo"
             value={periodo}
-            onChange={e => setPeriodo(e.target.value)}
+            onChange={(e) => setPeriodo(e.target.value)}
             disabled={periodosDisponibles.length === 0}
           >
-            {periodosDisponibles.map(item => (
+            {periodosDisponibles.map((item) => (
               <option key={item} value={item}>
                 {formatearPeriodo(item, rango)}
               </option>
@@ -331,11 +288,11 @@ export default function IngresosGastos() {
           <select
             id="ig-banco"
             value={bancoId}
-            onChange={e => setBancoId(e.target.value)}
+            onChange={(e) => setBancoId(e.target.value)}
           >
             <option value="">Todos los bancos</option>
 
-            {bancos.map(banco => (
+            {bancos.map((banco) => (
               <option key={banco.id} value={banco.id}>
                 {banco.nombre}
               </option>
@@ -354,26 +311,23 @@ export default function IngresosGastos() {
         <div className="ig-vacio">
           <h2>No hay datos para analizar</h2>
           <p>
-            Cuando registres ingresos o gastos, podrás consultar
-            aquí su evolución y distribución.
+            Cuando registres ingresos o gastos, podrás consultar aquí su
+            evolución y distribución.
           </p>
         </div>
       ) : cargandoAnalisis ? (
-        <p className="ig-estado">
-          Actualizando análisis...
-        </p>
+        <p className="ig-estado">Actualizando análisis...</p>
       ) : analisis ? (
         <>
           <div className="ig-periodo-titulo">
-            <h2>
-              {formatearPeriodo(periodo, rango)}
-            </h2>
+            <h2>{formatearPeriodo(periodo, rango)}</h2>
 
             {bancoId && (
               <span>
-                {bancos.find(
-                  banco => String(banco.id) === String(bancoId)
-                )?.nombre}
+                {
+                  bancos.find((banco) => String(banco.id) === String(bancoId))
+                    ?.nombre
+                }
               </span>
             )}
           </div>
@@ -405,18 +359,14 @@ export default function IngresosGastos() {
             <article className="ig-resumen-dato">
               <span>Media diaria de ingresos</span>
               <strong>
-                {formatoImporte.format(
-                  analisis.mediaDiariaIngresos
-                )}
+                {formatoImporte.format(analisis.mediaDiariaIngresos)}
               </strong>
             </article>
 
             <article className="ig-resumen-dato">
               <span>Media diaria de gastos</span>
               <strong>
-                {formatoImporte.format(
-                  analisis.mediaDiariaGastos
-                )}
+                {formatoImporte.format(analisis.mediaDiariaGastos)}
               </strong>
             </article>
 
@@ -424,10 +374,8 @@ export default function IngresosGastos() {
               <span>Tasa de ahorro</span>
               <strong>
                 {analisis.tasaAhorro === null
-                  ? '—'
-                  : `${formatoPorcentaje.format(
-                      analisis.tasaAhorro
-                    )} %`}
+                  ? "—"
+                  : `${formatoPorcentaje.format(analisis.tasaAhorro)} %`}
               </strong>
             </article>
           </section>
@@ -450,5 +398,5 @@ export default function IngresosGastos() {
         </>
       ) : null}
     </section>
-  )
+  );
 }

@@ -73,7 +73,11 @@ export default function Objetivos() {
   }
 
   useEffect(() => {
-    cargarDatos()
+    async function iniciarCarga() {
+      await cargarDatos()
+    }
+
+    iniciarCarga()
   }, [])
 
   // Abrir el formulario para crear un objetivo.

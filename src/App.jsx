@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Auth from './components/auth/Auth'
+import RecuperarPassword from './components/auth/RecuperarPassword'
+import NuevaPassword from './components/auth/NuevaPassword'
 import { supabase } from './lib/supabase'
 import Panel from './components/layout/Panel'
 import WelcomeView from './views/auth/WelcomeView'
@@ -8,13 +10,17 @@ import './tema.css'
 function App() {
   const [session, setSession] = useState(null)
   const [cargando, setCargando] = useState(true)
-  // 'inicio', 'login' o 'registro'
+  // 'inicio', 'login', 'registro' o 'recuperar'
   const [vista, setVista] = useState('inicio')
+  // true al entrar desde el enlace del correo de recuperación
+  const [recuperando, setRecuperando] = useState(false)
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, nuevaSesion) => {
       setSession(nuevaSesion)
       setCargando(false)
+      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true)
+      if (!nuevaSesion) setRecuperando(false)
       if (nuevaSesion) setVista('inicio')
     })
     return () => data.subscription.unsubscribe()
@@ -29,7 +35,15 @@ function App() {
 
   if (cargando) return <p>Cargando...</p>
 
+  if (session && recuperando) {
+    return <NuevaPassword onTerminar={() => setRecuperando(false)} />
+  }
+
   if (!session) {
+    if (vista === 'recuperar') {
+      return <RecuperarPassword onVolver={() => setVista('login')} />
+    }
+
     if (vista === 'inicio') {
       return (
         <WelcomeView

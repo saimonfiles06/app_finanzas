@@ -26,11 +26,17 @@ export default function Auth({ modo, onCambiarModo, onVolver }) {
     setEnviando(false)
 
     if (error) {
-      setMensaje(
-        esRegistro
-          ? 'No se ha podido completar el registro.'
-          : 'Correo electrónico o contraseña incorrectos.'
-      )
+      if (esRegistro && error.code === 'weak_password') {
+        setMensaje(
+          'La contraseña es demasiado débil o ha aparecido en filtraciones de datos. Elige otra.'
+        )
+      } else {
+        setMensaje(
+          esRegistro
+            ? 'No se ha podido completar el registro.'
+            : 'Correo electrónico o contraseña incorrectos.'
+        )
+      }
     } else if (esRegistro && !data.session) {
       setMensaje('Revisa tu correo para confirmar la cuenta.')
     }
@@ -93,7 +99,17 @@ export default function Auth({ modo, onCambiarModo, onVolver }) {
             {esRegistro ? 'Crear cuenta' : 'Entrar'}
           </button>
         </form>
-
+        {!esRegistro && (
+          <p>
+            <button
+              type="button"
+              className="boton boton-secundario"
+              onClick={() => onCambiarModo('recuperar')}
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </p>
+        )}
         <div className="auth-acciones">
           <button
             type="button"

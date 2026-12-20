@@ -68,10 +68,7 @@ function gestionarError(error) {
   }
 }
 
-// Convertir importes a céntimos para evitar errores de precisión.
-function convertirACentimos(importe) {
-  return Math.round(Number(importe) * 100)
-}
+
 // Listar bancos activos con su saldo actual (calculado en la base de datos).
 export async function listarBancos() {
   const { data, error } = await supabase

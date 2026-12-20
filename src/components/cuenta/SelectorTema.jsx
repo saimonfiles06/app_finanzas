@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { guardarTema } from '../../services/perfilService'
 import './SelectorTema.css'
-
 function ponerTema(tema) {
   document.documentElement.dataset.theme = tema
 }
@@ -24,10 +23,11 @@ export default function SelectorTema() {
     setGuardando(true)
     aplicar(nuevo)
 
-    const { error } = await supabase.auth.updateUser({ data: { tema: nuevo } })
-    if (error) {
+     try {
+      await guardarTema(nuevo)
+    } catch (e) {
       aplicar(anterior)
-      setError('No se ha podido guardar la preferencia.')
+      setError(e.message)
     }
     setGuardando(false)
   }

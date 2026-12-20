@@ -3,6 +3,7 @@ import Auth from './components/auth/Auth'
 import RecuperarPassword from './components/auth/RecuperarPassword'
 import NuevaPassword from './components/auth/NuevaPassword'
 import { supabase } from './lib/supabase'
+import { obtenerTema } from './services/perfilService'
 import Panel from './components/layout/Panel'
 import WelcomeView from './views/auth/WelcomeView'
 import './tema.css'
@@ -26,12 +27,22 @@ function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  // Sin sesión se usa siempre el modo claro
-  const tema = session?.user.user_metadata?.tema === 'dark' ? 'dark' : 'light'
+  // El modo se guarda en el perfil. Sin sesión se usa siempre el modo claro.
+  const usuarioId = session?.user.id
 
   useEffect(() => {
-    document.documentElement.dataset.theme = tema
-  }, [tema])
+    let activo = true
+
+    async function aplicarTema() {
+      const tema = usuarioId ? await obtenerTema() : 'light'
+      if (activo) document.documentElement.dataset.theme = tema
+    }
+
+    aplicarTema()
+    return () => {
+      activo = false
+    }
+  }, [usuarioId])
 
   if (cargando) return <p>Cargando...</p>
 

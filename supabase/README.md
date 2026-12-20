@@ -24,3 +24,4 @@ Esta carpeta guarda el backend como código para que se pueda revisar, versionar
 `actualizar_traspaso`, `eliminar_traspaso`.
 
 El resto de funciones son internas (triggers y comprobaciones) y no son ejecutables por usuarios.
+- `20261220000200_indices_claves_foraneas.sql`: índices que cubren las claves foráneas compuestas.

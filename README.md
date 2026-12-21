@@ -1,10 +1,12 @@
 # app_finanzas
 
+> Versión actual: **v0.5.0 (beta)**. [Prueba la aplicación aquí]([https://app-finanzas-chi-one.vercel.app/])
+
 Aplicación web de gestión de finanzas personales: controla tus bancos, ingresos, gastos, presupuestos, objetivos de ahorro e inversiones desde un solo sitio.
 
 ## Cómo empezar
 
-1. Abre el enlace de la aplicación.
+1. Abre la aplicación: **[https://app-finanzas-chi-one.vercel.app/]**
 2. Pulsa **Crear Cuenta** e introduce tu correo y una contraseña de al menos 8 caracteres.
 3. Si la aplicación te lo pide, confirma la cuenta desde el correo que recibas.
 4. Inicia sesión con tu correo y contraseña. Si la olvidas, pulsa **¿Olvidaste tu contraseña?** y recibirás un enlace para crear una nueva.
@@ -50,13 +52,3 @@ Aplicación web de gestión de finanzas personales: controla tus bancos, ingreso
 - **Frontend:** [React](https://react.dev/) y [Vite](https://vite.dev/)
 - **Backend y base de datos:** [Supabase](https://supabase.com/) (autenticación y PostgreSQL)
 - **Alojamiento del frontend:** [Vercel](https://vercel.com/)
-
-
-## Despliegue
-
-El proyecto se despliega en Vercel desde la rama `main`:
-
-- **Framework:** Vite
-- **Comando de build:** `npm run build`
-- **Carpeta de salida:** `dist`
-- **Variables de entorno:** `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`

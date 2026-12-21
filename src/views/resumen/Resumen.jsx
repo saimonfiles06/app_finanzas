@@ -134,7 +134,7 @@ export default function Resumen() {
     };
   }, [rango, periodo]);
   // Sin periodo seleccionado no se muestra ningún resumen.
-  const resumen = periodo ? resumenCargado : null
+  const resumen = periodo ? resumenCargado : null;
   const periodosDisponibles =
     rango === "mensual" ? periodos.meses : periodos.anios;
 
@@ -272,7 +272,11 @@ export default function Resumen() {
           </section>
 
           {/* Gráficos de evolución */}
-          <ResumenGraficos datos={resumen.evolucion} />
+          <ResumenGraficos
+            datos={resumen.evolucion}
+            categorias={resumen.categorias}
+            etiquetaPeriodo={formatearPeriodo(periodo, rango)}
+          />
         </>
       ) : null}
     </section>

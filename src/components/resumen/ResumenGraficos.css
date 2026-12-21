@@ -1,34 +1,61 @@
-
 .resumen-seccion-graficos {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
+/* Tarjeta de gráfico */
+
 .resumen-grafico {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
-  padding: 22px;
-  border: 1px solid #dce7ee;
-  border-radius: 12px;
+  padding: 18px 20px;
+  border: 1px solid #dfe6ee;
+  border-radius: 16px;
   background: #fff;
+  box-shadow: 0 1px 3px rgb(23 32 51 / 5%);
+}
+
+.resumen-grafico-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  text-align: center;
 }
 
 .resumen-grafico-cabecera h3 {
-  margin: 0 0 6px;
-  color: #173f61;
-  font-size: 16px;
+  margin: 0;
+  color: #1f2a3c;
+  font-size: 15px;
   font-weight: 700;
 }
 
-.resumen-grafico-cabecera p {
-  margin: 0;
+.resumen-grafico-periodo {
   color: #64748b;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12px;
+  font-weight: 600;
 }
+
+.resumen-grafico-serie {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.resumen-grafico-serie i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Gráfico de áreas */
 
 .resumen-grafico-contenido {
   position: relative;
@@ -41,99 +68,172 @@
 .resumen-grafico-svg {
   display: block;
   width: 100%;
-  min-width: 620px;
+  min-width: 560px;
   height: auto;
   overflow: visible;
   touch-action: pan-x;
 }
 
 .resumen-grafico-cuadricula {
-  stroke: #e9eff4;
+  stroke: #edf1f6;
+  stroke-width: 1;
+}
+
+.resumen-grafico-linea-eje {
+  stroke: #94a3b8;
   stroke-width: 1;
 }
 
 .resumen-grafico-eje-cero {
-  stroke: #64748b;
-  stroke-width: 1.5;
+  stroke: #94a3b8;
+  stroke-width: 1.2;
   stroke-dasharray: 5 4;
 }
 
 .resumen-grafico-eje {
-  fill: #718096;
+  fill: #64748b;
   font-size: 11px;
   font-family: system-ui, sans-serif;
 }
 
-.resumen-grafico-leyenda {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 22px;
+.resumen-grafico-guia {
+  stroke: #94a3b8;
+  stroke-width: 1;
 }
 
-.resumen-grafico-leyenda span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #64748b;
-  font-size: 12px;
-}
-
-.resumen-grafico-leyenda i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  flex: 0 0 10px;
-  border-radius: 50%;
+.resumen-grafico-punto {
+  stroke: #fff;
+  stroke-width: 1.5;
 }
 
 .resumen-grafico-tooltip {
   position: absolute;
   z-index: 3;
-  min-width: 190px;
-  max-width: 225px;
-  padding: 10px 12px;
-  border: 1px solid #dce7ee;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgb(23 32 51 / 16%);
-  color: #173f61;
-  font-size: 12px;
-  line-height: 1.6;
-  pointer-events: none;
-}
-
-.resumen-grafico-tooltip strong {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 13px;
-}
-
-.resumen-grafico-tooltip-linea {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #1e293b;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 28%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  pointer-events: none;
   white-space: nowrap;
 }
 
-.resumen-grafico-tooltip-linea i {
+.resumen-grafico-tooltip-titulo {
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Gráficos circulares */
+
+.resumen-graficos-circulares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.resumen-grafico-circular {
+  align-items: center;
+}
+
+.resumen-grafico-donut {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+}
+
+.resumen-grafico-leyenda-categorias {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumen-grafico-leyenda-categorias li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.resumen-grafico-leyenda-categorias i {
+  display: inline-block;
   width: 8px;
   height: 8px;
   flex: 0 0 8px;
   border-radius: 50%;
 }
 
+.resumen-grafico-vacio {
+  margin: 28px 0;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Modo oscuro */
+
+:root[data-theme='dark'] .resumen-grafico {
+  border-color: #374151;
+  background: #1f2937;
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .resumen-grafico-cabecera h3 {
+  color: #f3f4f6;
+}
+
+:root[data-theme='dark'] .resumen-grafico-periodo,
+:root[data-theme='dark'] .resumen-grafico-vacio {
+  color: #a8b2c3;
+}
+
+:root[data-theme='dark'] .resumen-grafico-cuadricula {
+  stroke: #2d3748;
+}
+
+:root[data-theme='dark'] .resumen-grafico-linea-eje,
+:root[data-theme='dark'] .resumen-grafico-guia {
+  stroke: #64748b;
+}
+
+:root[data-theme='dark'] .resumen-grafico-eje {
+  fill: #a8b2c3;
+}
+
+:root[data-theme='dark'] .resumen-grafico-punto {
+  stroke: #1f2937;
+}
+
+:root[data-theme='dark'] .resumen-grafico-tooltip {
+  background: #0b1220;
+  border: 1px solid #374151;
+}
+
+:root[data-theme='dark'] .resumen-grafico-leyenda-categorias li {
+  color: #cbd5e1;
+}
+
+@media (max-width: 760px) {
+  .resumen-graficos-circulares {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 650px) {
   .resumen-grafico {
-    padding: 16px 12px;
-  }
-
-  .resumen-grafico-svg {
-    min-width: 620px;
-  }
-
-  .resumen-grafico-leyenda {
-    gap: 14px;
+    padding: 14px 10px;
   }
 }

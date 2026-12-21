@@ -185,7 +185,7 @@ function obtenerClaveTemporal(fecha, rango) {
 async function consultarRegistros(inicio, fin) {
   const consulta = supabase
     .from('registros')
-    .select('id, fecha, tipo, importe')
+    .select('id, fecha, tipo, importe, categoria_id')
     .in('tipo', ['ingreso', 'gasto'])
     .gte('fecha', inicio)
     .lt('fecha', fin)
@@ -193,7 +193,15 @@ async function consultarRegistros(inicio, fin) {
 
   return consultarTodasLasFilas(consulta)
 }
+// Consultar los nombres de las categorías.
+async function consultarCategorias() {
+  const consulta = supabase
+    .from('categorias')
+    .select('id, nombre')
+    .order('id', { ascending: true })
 
+  return consultarTodasLasFilas(consulta)
+}
 // Consultar aportaciones a objetivos.
 async function consultarAportaciones(inicio, fin) {
   const consulta = supabase
@@ -350,7 +358,43 @@ function calcularOperaciones(registros, periodos) {
     balance: (ingresosCentimos - gastosCentimos) / 100
   }
 }
+// Sumar los importes del periodo por categoría, de mayor a menor.
+function calcularCategorias(registros, categorias) {
+  const nombres = new Map(
+    categorias.map(categoria => [categoria.id, categoria.nombre])
+  )
 
+  const acumulados = { ingreso: new Map(), gasto: new Map() }
+
+  registros.forEach(registro => {
+    const acumulado = acumulados[registro.tipo]
+    if (!acumulado) return
+
+    const actual = acumulado.get(registro.categoria_id) || 0
+
+    acumulado.set(
+      registro.categoria_id,
+      actual + aCentimos(registro.importe)
+    )
+  })
+
+  function ordenar(acumulado) {
+    return [...acumulado]
+      .map(([id, centimos]) => ({
+        nombre: nombres.get(id) || 'Sin categoría',
+        importe: centimos / 100
+      }))
+      .sort(
+        (a, b) =>
+          b.importe - a.importe || a.nombre.localeCompare(b.nombre)
+      )
+  }
+
+  return {
+    ingresos: ordenar(acumulados.ingreso),
+    gastos: ordenar(acumulados.gasto)
+  }
+}
 // Incorporar ahorro e inversiones a la evolución temporal.
 function calcularEvolucionPatrimonial(
   aportaciones,
@@ -396,12 +440,14 @@ export async function obtenerResumen({ rango, periodo }) {
     registros,
     aportaciones,
     inversiones,
-    patrimonio
+    patrimonio,
+    nombresCategorias
   ] = await Promise.all([
     consultarRegistros(fechas.inicio, fechas.fin),
     consultarAportaciones(fechas.inicio, fechas.fin),
     consultarInversiones(fechas.inicio, fechas.fin),
-    calcularPatrimonio()
+    calcularPatrimonio(),
+    consultarCategorias()
   ])
 
   const periodos = generarPeriodos(rango, periodo)
@@ -423,6 +469,7 @@ export async function obtenerResumen({ rango, periodo }) {
     rango,
     operaciones,
     patrimonio,
+    categorias: calcularCategorias(registros, nombresCategorias),
     evolucion: periodos
   }
 }

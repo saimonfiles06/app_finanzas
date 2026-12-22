@@ -1,18 +1,25 @@
-
 .categorias {
   display: flex;
   flex-direction: column;
   gap: 22px;
   width: 100%;
+  min-width: 0;
+}
+
+.categorias-introduccion {
+  min-width: 0;
 }
 
 .categorias-introduccion p {
   margin: 0;
   color: var(--color-texto-secundario);
   font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .categorias-formulario-tarjeta {
+  width: 100%;
+  min-width: 0;
   padding: 22px;
   border: 1px solid var(--color-borde);
   border-radius: 12px;
@@ -23,6 +30,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
+  width: 100%;
+  min-width: 0;
 }
 
 .categorias-mensaje-exito,
@@ -30,6 +39,8 @@
   padding: 12px 15px;
   border-radius: 8px;
   font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .categorias-mensaje-exito {
@@ -48,7 +59,7 @@
   text-align: center;
 }
 
-/* Confirmación de eliminación */
+/* MODAL DE CONFIRMACIÓN */
 
 .categorias-modal-fondo {
   position: fixed;
@@ -59,16 +70,19 @@
   justify-content: center;
   padding: 20px;
   background: rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
 }
 
 .categorias-modal {
   width: 100%;
   max-width: 430px;
+  max-height: calc(100vh - 40px);
   padding: 25px;
   border: 1px solid var(--color-borde);
   border-radius: 12px;
   background: var(--color-superficie);
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+  overflow-y: auto;
 }
 
 .categorias-modal h2 {
@@ -80,6 +94,7 @@
 .categorias-modal p {
   color: var(--color-texto);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .categorias-modal-aviso {
@@ -95,6 +110,7 @@
 }
 
 .categorias-modal-acciones button {
+  min-height: 40px;
   padding: 10px 16px;
   border-radius: 7px;
   font: inherit;
@@ -118,18 +134,64 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 850px) {
+/* TABLET */
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .categorias {
+    gap: 20px;
+  }
+
   .categorias-listados {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
-}
 
-@media (max-width: 600px) {
   .categorias-formulario-tarjeta {
-    padding: 16px;
+    padding: 20px;
   }
 
   .categorias-modal {
+    padding: 22px;
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 768px) {
+  .categorias {
+    gap: 18px;
+  }
+
+  .categorias-introduccion p {
+    font-size: 0.9rem;
+  }
+
+  .categorias-listados {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .categorias-formulario-tarjeta {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .categorias-modal-fondo {
+    padding: 14px;
+  }
+
+  .categorias-modal {
+    max-height: calc(100vh - 28px);
     padding: 20px;
+  }
+
+  .categorias-modal-acciones {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .categorias-modal-acciones button {
+    width: 100%;
+    min-height: 44px;
   }
 }

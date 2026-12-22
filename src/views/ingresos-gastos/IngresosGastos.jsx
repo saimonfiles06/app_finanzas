@@ -6,7 +6,7 @@ import {
 } from "../../services/analisisIngresosGastosService";
 
 import { listarBancos } from "../../services/bancosService";
-
+import { listarCategorias } from "../../services/categoriasService";
 import "./IngresosGastos.css";
 
 const formatoImporte = new Intl.NumberFormat("es-ES", {
@@ -131,7 +131,8 @@ export default function IngresosGastos() {
   const [periodo, setPeriodo] = useState("");
   const [bancos, setBancos] = useState([]);
   const [bancoId, setBancoId] = useState("");
-
+  const [categorias, setCategorias] = useState([]);
+  const [categoriaId, setCategoriaId] = useState("");
   const [analisisCargado, setAnalisis] = useState(null);
 
   const [cargandoInicial, setCargandoInicial] = useState(true);
@@ -148,16 +149,15 @@ export default function IngresosGastos() {
         setCargandoInicial(true);
         setError("");
 
-        const [datosPeriodos, datosBancos] = await Promise.all([
-          listarPeriodosIngresosGastos(),
-          listarBancos(),
-        ]);
+        const [datosPeriodos, datosBancos, datosCategorias] = await Promise.all(
+          [listarPeriodosIngresosGastos(), listarBancos(), listarCategorias()],
+        );
 
         if (!activo) return;
 
         setPeriodos(datosPeriodos);
         setBancos(datosBancos);
-
+        setCategorias(datosCategorias);
         const fechaActual = new Date();
         const mesActual = [
           fechaActual.getFullYear(),
@@ -200,6 +200,7 @@ export default function IngresosGastos() {
           rango,
           periodo,
           bancoId,
+          categoriaId,
         });
 
         if (activo) setAnalisis(resultado);
@@ -218,12 +219,14 @@ export default function IngresosGastos() {
     return () => {
       activo = false;
     };
-  }, [rango, periodo, bancoId]);
+  }, [rango, periodo, bancoId, categoriaId]);
   // Sin periodo seleccionado no se muestra ningún análisis.
-  const analisis = periodo ? analisisCargado : null
+  const analisis = periodo ? analisisCargado : null;
   const periodosDisponibles =
     rango === "mensual" ? periodos.meses : periodos.anios;
-
+  const categoriaSeleccionada = categorias.find(
+    (categoria) => String(categoria.id) === String(categoriaId),
+  );
   function cambiarRango(nuevoRango) {
     setRango(nuevoRango);
 
@@ -290,7 +293,7 @@ export default function IngresosGastos() {
             value={bancoId}
             onChange={(e) => setBancoId(e.target.value)}
           >
-            <option value="">Todos los bancos</option>
+            <option value="">Todos</option>
 
             {bancos.map((banco) => (
               <option key={banco.id} value={banco.id}>
@@ -299,8 +302,39 @@ export default function IngresosGastos() {
             ))}
           </select>
         </div>
-      </div>
 
+        <div className="ig-filtro">
+          <label htmlFor="ig-categoria">Categoría</label>
+
+          <select
+            id="ig-categoria"
+            value={categoriaId}
+            onChange={(e) => setCategoriaId(e.target.value)}
+          >
+            <option value="">Todas</option>
+
+            <optgroup label="Ingresos">
+              {categorias
+                .filter((categoria) => categoria.tipo === "ingreso")
+                .map((categoria) => (
+                  <option key={categoria.id} value={categoria.id}>
+                    {categoria.nombre}
+                  </option>
+                ))}
+            </optgroup>
+
+            <optgroup label="Gastos">
+              {categorias
+                .filter((categoria) => categoria.tipo === "gasto")
+                .map((categoria) => (
+                  <option key={categoria.id} value={categoria.id}>
+                    {categoria.nombre}
+                  </option>
+                ))}
+            </optgroup>
+          </select>
+        </div>
+      </div>
       {error && (
         <div className="ig-error" role="alert">
           {error}
@@ -322,14 +356,20 @@ export default function IngresosGastos() {
           <div className="ig-periodo-titulo">
             <h2>{formatearPeriodo(periodo, rango)}</h2>
 
-            {bancoId && (
-              <span>
-                {
-                  bancos.find((banco) => String(banco.id) === String(bancoId))
-                    ?.nombre
-                }
-              </span>
-            )}
+            <div className="ig-periodo-filtros">
+              {bancoId && (
+                <span>
+                  {
+                    bancos.find((banco) => String(banco.id) === String(bancoId))
+                      ?.nombre
+                  }
+                </span>
+              )}
+
+              {categoriaSeleccionada && (
+                <span>{categoriaSeleccionada.nombre}</span>
+              )}
+            </div>
           </div>
 
           <div className="ig-indicadores">
@@ -381,19 +421,23 @@ export default function IngresosGastos() {
           </section>
 
           <div className="ig-desgloses">
-            <DesgloseCategorias
-              titulo="Ingresos por categoría"
-              categorias={analisis.categoriasIngresos}
-              total={analisis.ingresos}
-              tipo="ingreso"
-            />
+            {categoriaSeleccionada?.tipo !== "gasto" && (
+              <DesgloseCategorias
+                titulo="Ingresos por categoría"
+                categorias={analisis.categoriasIngresos}
+                total={analisis.ingresos}
+                tipo="ingreso"
+              />
+            )}
 
-            <DesgloseCategorias
-              titulo="Gastos por categoría"
-              categorias={analisis.categoriasGastos}
-              total={analisis.gastos}
-              tipo="gasto"
-            />
+            {categoriaSeleccionada?.tipo !== "ingreso" && (
+              <DesgloseCategorias
+                titulo="Gastos por categoría"
+                categorias={analisis.categoriasGastos}
+                total={analisis.gastos}
+                tipo="gasto"
+              />
+            )}
           </div>
         </>
       ) : null}

@@ -203,7 +203,7 @@ function calcularVariacion(actual, anterior) {
 }
 
 // Obtener los registros de un periodo concreto.
-async function consultarRegistros(inicio, fin, bancoId) {
+async function consultarRegistros(inicio, fin, bancoId, categoriaId) {
   let consulta = supabase
     .from('registros')
     .select(CAMPOS_ANALISIS)
@@ -215,7 +215,9 @@ async function consultarRegistros(inicio, fin, bancoId) {
   if (bancoId !== null && bancoId !== undefined && bancoId !== '') {
     consulta = consulta.eq('banco_id', bancoId)
   }
-
+  if (categoriaId !== null && categoriaId !== undefined && categoriaId !== '') {
+    consulta = consulta.eq('categoria_id', categoriaId)
+  }
   return consultarTodasLasFilas(consulta)
 }
 
@@ -223,7 +225,8 @@ async function consultarRegistros(inicio, fin, bancoId) {
 export async function obtenerAnalisisIngresosGastos({
   rango,
   periodo,
-  bancoId = ''
+  bancoId = '',
+  categoriaId = ''
 }) {
   if (!['mensual', 'anual'].includes(rango)) {
     throw new Error('El rango seleccionado no es válido.')
@@ -258,14 +261,14 @@ export async function obtenerAnalisisIngresosGastos({
     registrosActuales,
     registrosAnteriores
   ] = await Promise.all([
-    consultarRegistros(fechas.inicio, fechas.fin, bancoId),
+    consultarRegistros(fechas.inicio, fechas.fin, bancoId, categoriaId),
     consultarRegistros(
       fechas.inicioAnterior,
       fechas.finAnterior,
-      bancoId
+      bancoId,
+      categoriaId
     )
   ])
-
   const actual = calcularResumen(registrosActuales, dias)
 
   const anterior = calcularResumen(

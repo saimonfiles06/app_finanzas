@@ -1,4 +1,3 @@
-
 .ingresos-gastos {
   display: flex;
   flex-direction: column;
@@ -14,21 +13,16 @@
 }
 
 /* Filtros */
-
 .ig-filtros {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  padding: 20px;
-  border: 1px solid #dce7ee;
-  border-radius: 12px;
-  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
 .ig-filtro {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -39,15 +33,16 @@
 }
 
 .ig-filtro select {
-  width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
+  min-width: 110px;
+  max-width: 200px;
+  min-height: 34px;
+  padding: 5px 10px;
   border: 1px solid #dce7ee;
   border-radius: 7px;
   background: #fff;
   color: #173f61;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .ig-filtro select:focus {
@@ -75,6 +70,12 @@
   font-size: 19px;
   font-weight: 700;
   text-transform: capitalize;
+}
+
+.ig-periodo-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
 }
 
 .ig-periodo-titulo span {
@@ -354,11 +355,15 @@
 }
 
 @media (max-width: 650px) {
-  .ig-filtros {
-    grid-template-columns: 1fr;
-    padding: 16px;
+  .ig-filtro {
+    justify-content: space-between;
+    width: 100%;
   }
 
+  .ig-filtro select {
+    flex: 1;
+    max-width: none;
+  }
   .ig-indicadores,
   .ig-resumen-adicional {
     grid-template-columns: 1fr;

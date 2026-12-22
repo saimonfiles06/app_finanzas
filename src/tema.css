@@ -1,35 +1,134 @@
-/* Modo oscuro: solo cambia colores */
+
+/* =====================================================
+   VARIABLES DEL TEMA OSCURO
+===================================================== */
 
 :root[data-theme='dark'] {
   --color-fondo: #111827;
   --color-texto: #f3f4f6;
   --color-borde: #374151;
+  --color-superficie: #1f2937;
+  --color-principal: #60a5fa;
+  --color-principal-hover: #3b82f6;
   color-scheme: dark;
 }
 
+/* =====================================================
+   BASE
+===================================================== */
+
 :root[data-theme='dark'] body {
   background: var(--color-fondo);
+  color: var(--color-texto);
 }
 
-:root[data-theme='dark'] :is(.sidebar, .cuenta-tarjeta) {
-  background: #1f2937;
+:root[data-theme='dark'] :is(h1, h2, h3, h4) {
+  color: var(--color-texto);
 }
 
-:root[data-theme='dark'] :is(input:not([role='switch']), .campo-password-fila button) {
+:root[data-theme='dark'] :is(
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea
+) {
+  border-color: var(--color-borde);
   background: #111827;
   color: var(--color-texto);
 }
 
-:root[data-theme='dark'] :is(.sidebar-grupo h2, .cuenta-etiqueta) {
+:root[data-theme='dark'] :is(input, select, textarea)::placeholder {
+  color: #94a3b8;
+}
+
+:root[data-theme='dark'] :is(input, select, textarea):disabled {
+  background: #273449;
+  color: #9ca3af;
+}
+
+:root[data-theme='dark'] :is(
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea
+):focus-visible {
+  outline-color: #60a5fa;
+}
+
+/* =====================================================
+   SUPERFICIES Y TARJETAS
+===================================================== */
+
+:root[data-theme='dark'] :is(
+  .sidebar,
+  .cuenta-tarjeta,
+  .auth-card,
+  [class*='-tarjeta'],
+  [class*='-indicador'],
+  [class*='-categorias'],
+  [class*='-resumen-dato'],
+  [class*='-lista-vacia'],
+  [class*='-formulario-contenedor']
+) {
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+:root[data-theme='dark'] :is(
+  .cuenta-etiqueta,
+  .cuenta-etiqueta,
+  .ig-cabecera p,
+  .ig-indicador-titulo,
+  .ig-indicador-descripcion,
+  .ig-resumen-dato span,
+  .ig-periodo-titulo span,
+  .ig-categoria-informacion strong,
+  .ig-categoria-porcentaje,
+  .presupuestos-lista-cabecera p,
+  .presupuesto-tarjeta-importes span,
+  .presupuesto-tarjeta-resumen span
+) {
   color: #a8b2c3;
 }
 
-:root[data-theme='dark'] :is(.sidebar-opcion:hover, .sidebar-opcion[aria-current='page']) {
+/* =====================================================
+   SIDEBAR Y NAVEGACIÓN
+===================================================== */
+
+:root[data-theme='dark'] .sidebar {
+  background: #1f2937;
+}
+
+:root[data-theme='dark'] .sidebar-movil-cabecera {
+  border-color: var(--color-borde);
+  background: var(--color-fondo);
+}
+
+:root[data-theme='dark'] .sidebar-grupo h2 {
+  color: #a8b2c3;
+}
+
+:root[data-theme='dark'] .sidebar-opcion {
+  color: var(--color-texto);
+}
+
+:root[data-theme='dark'] :is(
+  .sidebar-opcion:hover,
+  .sidebar-opcion[aria-current='page']
+) {
   background: #263a60;
 }
 
-:root[data-theme='dark'] :is(.sidebar-opcion[aria-current='page'], .campo-password-fila button) {
+:root[data-theme='dark'] .sidebar-opcion[aria-current='page'] {
   color: #a9c4ff;
+}
+
+:root[data-theme='dark'] .sidebar-menu-boton {
+  border-color: var(--color-borde);
+  background: #1f2937;
+}
+
+:root[data-theme='dark'] .sidebar-menu-boton span {
+  background: var(--color-texto);
 }
 
 :root[data-theme='dark'] .sidebar-salir {
@@ -40,6 +139,99 @@
   background: #482525;
 }
 
+/* =====================================================
+   BOTONES Y CONTROLES
+===================================================== */
+
+:root[data-theme='dark'] :is(
+  .campo-password-fila button,
+  .auth-card .boton-secundario,
+  .selector-tema input
+) {
+  border-color: var(--color-borde);
+}
+
+:root[data-theme='dark'] .campo-password-fila button {
+  background: #111827;
+  color: #a9c4ff;
+}
+
+:root[data-theme='dark'] .campo-password-fila button:hover {
+  background: #263a60;
+}
+
+:root[data-theme='dark'] .auth-card .boton-secundario {
+  background: #1f2937;
+  color: #a9c4ff;
+}
+
+:root[data-theme='dark'] .auth-card .boton-secundario:hover {
+  background: #263a60;
+}
+
+:root[data-theme='dark'] .selector-tema label {
+  color: var(--color-texto);
+}
+
+/* =====================================================
+   LISTADOS, TABLAS Y SEPARADORES
+===================================================== */
+
+:root[data-theme='dark'] :is(
+  .presupuestos-lista-vacia,
+  .ig-vacio,
+  .ig-categorias,
+  .ig-indicador,
+  .ig-resumen-dato
+) {
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+}
+
+:root[data-theme='dark'] :is(
+  .ig-categorias-cabecera,
+  .historial-tabla th,
+  .historial-tabla td
+) {
+  border-color: var(--color-borde);
+}
+
+:root[data-theme='dark'] :is(
+  .presupuesto-periodo,
+  .presupuestos-lista-cabecera > span
+) {
+  background: #263a60;
+  color: #bfdbfe;
+}
+
+:root[data-theme='dark'] .presupuesto-progreso {
+  background: #374151;
+}
+
+:root[data-theme='dark'] .ig-categoria-barra-fondo {
+  background: #374151;
+}
+
+/* =====================================================
+   MODALES
+===================================================== */
+
+:root[data-theme='dark'] :is(
+  .historial-modal,
+  .bancos-modal,
+  .objetivos-modal,
+  .inversiones-modal,
+  .presupuestos-modal
+) {
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+/* =====================================================
+   ESTADOS Y MENSAJES
+===================================================== */
+
 :root[data-theme='dark'] .cambiar-password-aviso.error {
   color: #ffb3b3;
 }
@@ -48,7 +240,25 @@
   color: #a8e6bb;
 }
 
-/* Logo según el tema */
+:root[data-theme='dark'] :is(
+  .ig-error,
+  .presupuesto-aviso,
+  .presupuesto-estado-superado
+) {
+  color: #ffb3b3;
+}
+
+:root[data-theme='dark'] .presupuesto-estado-aviso {
+  color: #facc15;
+}
+
+:root[data-theme='dark'] .presupuesto-estado-correcto {
+  color: #86efac;
+}
+
+/* =====================================================
+   LOGOS SEGÚN EL TEMA
+===================================================== */
 
 .sidebar-logo.para-oscuro,
 :root[data-theme='dark'] .sidebar-logo.para-claro {

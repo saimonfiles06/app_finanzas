@@ -1,3 +1,4 @@
+
 .resumen-seccion-graficos {
   display: flex;
   flex-direction: column;
@@ -63,6 +64,7 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .resumen-grafico-svg {
@@ -113,6 +115,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 140px;
+  max-width: calc(100% - 8px);
   padding: 8px 12px;
   border-radius: 8px;
   background: #1e293b;
@@ -136,6 +139,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+  min-width: 0;
 }
 
 .resumen-grafico-circular {
@@ -155,6 +159,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 6px 16px;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -226,14 +231,38 @@
   color: #cbd5e1;
 }
 
-@media (max-width: 760px) {
+/* Tablet: 769px - 1023px */
+
+@media (min-width: 769px) and (max-width: 1023px) {
   .resumen-graficos-circulares {
-    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .resumen-grafico {
+    padding: 14px 16px;
   }
 }
 
-@media (max-width: 650px) {
+/* Móvil: hasta 768px */
+
+@media (max-width: 768px) {
+  .resumen-graficos-circulares {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
   .resumen-grafico {
     padding: 14px 10px;
+    border-radius: 12px;
+  }
+
+  .resumen-grafico-cabecera {
+    gap: 6px 10px;
+  }
+
+  .resumen-grafico-tooltip {
+    min-width: 130px;
+    padding: 7px 9px;
+    font-size: 11px;
   }
 }

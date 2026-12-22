@@ -118,7 +118,7 @@
     height: 64px;
     padding: 0 16px;
     border-bottom: 1px solid var(--color-borde);
-    background: var(--color-superficie, #fff);
+    background: var(--color-fondo, #fff);
   }
 
   .sidebar-movil-cabecera .sidebar-logo {

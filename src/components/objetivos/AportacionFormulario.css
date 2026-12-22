@@ -1,15 +1,16 @@
-
 .aportacion-formulario {
   display: flex;
   flex-direction: column;
   gap: 18px;
   width: 100%;
+  min-width: 0;
 }
 
 .aportacion-formulario-campo {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  min-width: 0;
 }
 
 .aportacion-formulario-campo label {
@@ -21,7 +22,9 @@
 .aportacion-formulario-campo input,
 .aportacion-formulario-campo select,
 .aportacion-formulario-campo textarea {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid #dce7ee;
@@ -35,6 +38,7 @@
 }
 
 .aportacion-formulario-campo textarea {
+  min-height: 90px;
   resize: vertical;
 }
 
@@ -56,7 +60,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 11px 13px;
   border-radius: 8px;
   background-color: #eaf5fb;
@@ -67,16 +72,19 @@
 .aportacion-saldo-disponible strong {
   color: #1664c2;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .aportacion-formulario-ayuda {
   color: #8297a6;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .aportacion-formulario-aviso {
   color: #c0392b;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .aportacion-formulario-error {
@@ -88,11 +96,13 @@
   color: #c0392b;
   font-size: 13px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .aportacion-formulario-acciones {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 5px;
 }
@@ -131,12 +141,43 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
+/* TABLET */
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .aportacion-formulario {
+    gap: 16px;
+  }
+
+  .aportacion-formulario-acciones button {
+    min-height: 44px;
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 768px) {
+  .aportacion-formulario {
+    gap: 15px;
+  }
+
+  .aportacion-formulario-campo input,
+  .aportacion-formulario-campo select,
+  .aportacion-formulario-campo textarea {
+    font-size: 16px;
+  }
+
+  .aportacion-saldo-disponible {
+    padding: 10px 12px;
+  }
+
   .aportacion-formulario-acciones {
     flex-direction: column-reverse;
+    width: 100%;
+    gap: 8px;
   }
 
   .aportacion-formulario-acciones button {
     width: 100%;
+    min-height: 44px;
   }
 }

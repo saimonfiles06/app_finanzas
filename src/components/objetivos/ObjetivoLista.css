@@ -1,9 +1,9 @@
-
 .objetivo-lista {
   display: flex;
   flex-direction: column;
   gap: 18px;
   width: 100%;
+  min-width: 0;
 }
 
 .objetivo-lista-cabecera {
@@ -23,12 +23,14 @@
 .objetivo-lista-cabecera span {
   color: #71899b;
   font-size: 13px;
+  text-align: right;
 }
 
 .objetivo-lista-elementos {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .objetivo-tarjeta {
@@ -36,6 +38,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  min-width: 0;
   padding: 18px;
   border: 1px solid #dce7ee;
   border-radius: 10px;
@@ -58,6 +61,7 @@
   align-items: center;
   gap: 13px;
   margin-bottom: 17px;
+  min-width: 0;
 }
 
 .objetivo-tarjeta-icono {
@@ -121,12 +125,14 @@
   color: #173f61;
   font-size: 21px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .objetivo-progreso {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
   max-width: 520px;
 }
 
@@ -140,6 +146,7 @@
 }
 
 .objetivo-progreso-informacion strong {
+  flex-shrink: 0;
   color: #1664c2;
   font-size: 13px;
 }
@@ -167,6 +174,7 @@
   margin: 0;
   color: #8297a6;
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .objetivo-sin-configurar {
@@ -189,6 +197,7 @@
 }
 
 .objetivo-tarjeta-acciones button {
+  min-height: 36px;
   padding: 8px 12px;
   border: none;
   border-radius: 7px;
@@ -196,6 +205,15 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
+}
+
+.objetivo-accion-aportar {
+  background-color: #1664c2;
+  color: #fff;
+}
+
+.objetivo-accion-aportar:hover {
+  background-color: #124f9a;
 }
 
 .objetivo-accion-editar {
@@ -216,7 +234,7 @@
   background-color: #fbdede;
 }
 
-/* Estado sin objetivos */
+/* ESTADO SIN OBJETIVOS */
 
 .objetivo-lista-vacia {
   padding: 35px 20px;
@@ -239,24 +257,82 @@
   line-height: 1.5;
 }
 
-/* Responsive */
+/* TABLET */
 
-@media (max-width: 600px) {
-  .objetivo-tarjeta {
-    align-items: flex-start;
-    flex-direction: column;
+@media (min-width: 769px) and (max-width: 1023px) {
+  .objetivo-lista {
     gap: 16px;
   }
 
+  .objetivo-tarjeta {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+  }
+
   .objetivo-tarjeta-acciones {
-    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    width: 105px;
+    gap: 7px;
   }
 
   .objetivo-tarjeta-acciones button {
-    flex: 1;
+    width: 100%;
   }
 
   .objetivo-progreso {
     max-width: none;
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 768px) {
+  .objetivo-lista {
+    gap: 16px;
+  }
+
+  .objetivo-tarjeta {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    padding: 15px;
+  }
+
+  .objetivo-tarjeta-cabecera {
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+
+  .objetivo-tarjeta-icono {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+  }
+
+  .objetivo-tarjeta-saldo strong {
+    font-size: 20px;
+  }
+
+  .objetivo-progreso {
+    max-width: none;
+  }
+
+  .objetivo-tarjeta-acciones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 7px;
+  }
+
+  .objetivo-tarjeta-acciones button {
+    min-height: 40px;
+    padding: 8px 5px;
+    font-size: 11px;
+  }
+
+  .objetivo-lista-vacia {
+    padding: 25px 15px;
   }
 }

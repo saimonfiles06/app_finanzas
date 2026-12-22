@@ -1,15 +1,16 @@
-
 .inversion-formulario {
   display: flex;
   flex-direction: column;
   gap: 18px;
   width: 100%;
+  min-width: 0;
 }
 
 .inversion-formulario-campo {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  min-width: 0;
 }
 
 .inversion-formulario-campo label {
@@ -21,7 +22,9 @@
 .inversion-formulario-campo input,
 .inversion-formulario-campo select,
 .inversion-formulario-campo textarea {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid #dce7ee;
@@ -35,6 +38,7 @@
 }
 
 .inversion-formulario-campo textarea {
+  min-height: 90px;
   resize: vertical;
 }
 
@@ -56,7 +60,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 11px 13px;
   border-radius: 8px;
   background-color: #eaf5fb;
@@ -67,16 +72,19 @@
 .inversion-saldo-disponible strong {
   color: #1664c2;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .inversion-formulario-ayuda {
   color: #8297a6;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .inversion-formulario-aviso {
   color: #c0392b;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .inversion-formulario-error {
@@ -88,11 +96,13 @@
   color: #c0392b;
   font-size: 13px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .inversion-formulario-acciones {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 5px;
 }
@@ -131,12 +141,43 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
+/* TABLET */
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .inversion-formulario {
+    gap: 16px;
+  }
+
+  .inversion-formulario-acciones button {
+    min-height: 44px;
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 768px) {
+  .inversion-formulario {
+    gap: 15px;
+  }
+
+  .inversion-formulario-campo input,
+  .inversion-formulario-campo select,
+  .inversion-formulario-campo textarea {
+    font-size: 16px;
+  }
+
+  .inversion-saldo-disponible {
+    padding: 10px 12px;
+  }
+
   .inversion-formulario-acciones {
     flex-direction: column-reverse;
+    width: 100%;
+    gap: 8px;
   }
 
   .inversion-formulario-acciones button {
     width: 100%;
+    min-height: 44px;
   }
 }

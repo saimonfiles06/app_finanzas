@@ -4,6 +4,7 @@
   flex-direction: column;
   gap: 18px;
   width: 100%;
+  min-width: 0;
 }
 
 .inversiones-lista-cabecera {
@@ -11,6 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
+  min-width: 0;
 }
 
 .inversiones-lista-cabecera h3 {
@@ -27,6 +29,7 @@
 }
 
 .inversiones-lista-cabecera > span {
+  flex-shrink: 0;
   padding: 6px 11px;
   border-radius: 20px;
   background-color: #eaf5fb;
@@ -59,6 +62,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .inversion-tarjeta {
@@ -66,6 +70,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
+  min-width: 0;
   padding: 16px;
   border: 1px solid #dce7ee;
   border-radius: 10px;
@@ -82,6 +87,7 @@
   display: flex;
   align-items: center;
   gap: 13px;
+  flex: 1;
   min-width: 0;
 }
 
@@ -101,6 +107,7 @@
 
 .inversion-tarjeta-detalles {
   min-width: 0;
+  flex: 1;
 }
 
 .inversion-tarjeta-detalles h4 {
@@ -114,6 +121,7 @@
 }
 
 .inversion-tarjeta-detalles p {
+  overflow-wrap: anywhere;
   margin: 0;
   color: #8297a6;
   font-size: 12px;
@@ -137,25 +145,28 @@
   color: #1664c2;
   font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .inversion-tarjeta-datos span {
   color: #8297a6;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .inversion-tarjeta-acciones {
   display: flex;
   align-items: center;
   gap: 7px;
+  flex-shrink: 0;
 }
 
 .inversion-tarjeta-acciones button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: none;
   border-radius: 7px;
@@ -182,30 +193,83 @@
   background-color: #fbdada;
 }
 
-@media (max-width: 600px) {
+/* Tablet: 769px - 1023px */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .inversiones-lista {
+    gap: 16px;
+  }
+
   .inversion-tarjeta {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .inversion-tarjeta-informacion {
+    gap: 10px;
+  }
+
+  .inversion-tarjeta-final {
+    gap: 12px;
+  }
+
+  .inversion-tarjeta-icono {
+    width: 38px;
+    height: 38px;
+  }
+
+  .inversion-tarjeta-datos strong {
+    font-size: 14px;
+  }
+
+  .inversion-tarjeta-acciones {
+    gap: 5px;
+  }
+}
+
+/* Móvil: hasta 768px */
+@media (max-width: 768px) {
+  .inversiones-lista {
+    gap: 15px;
+  }
+
+  .inversiones-lista-cabecera {
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .inversiones-lista-cabecera > span {
+    align-self: flex-start;
+  }
+
+  .inversion-tarjeta {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .inversion-tarjeta-informacion {
+    width: 100%;
   }
 
   .inversion-tarjeta-final {
     justify-content: space-between;
     width: 100%;
-    padding-left: 55px;
+    padding-top: 12px;
+    border-top: 1px solid #edf2f5;
   }
 
   .inversion-tarjeta-datos {
     align-items: flex-start;
   }
-}
 
-@media (max-width: 380px) {
-  .inversiones-lista-cabecera {
-    align-items: flex-start;
-    flex-direction: column;
+  .inversion-tarjeta-acciones button {
+    width: 40px;
+    height: 40px;
   }
 
-  .inversion-tarjeta-final {
-    padding-left: 0;
+  .inversiones-lista-vacia {
+    padding: 28px 16px;
   }
 }

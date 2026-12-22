@@ -1,9 +1,9 @@
-
 .objetivos-vista {
   display: flex;
   flex-direction: column;
   gap: 22px;
   width: 100%;
+  min-width: 0;
 }
 
 .objetivos-cabecera {
@@ -11,6 +11,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
+}
+
+.objetivos-cabecera > div:first-child {
+  min-width: 0;
 }
 
 .objetivos-cabecera p {
@@ -20,27 +25,58 @@
   line-height: 1.5;
 }
 
-.objetivos-boton-nuevo {
+.objetivos-boton-nuevo,
+.objetivos-boton-aportar {
+  min-height: 42px;
   flex-shrink: 0;
   padding: 11px 17px;
-  border: none;
   border-radius: 8px;
-  background-color: #1664c2;
-  color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.objetivos-boton-nuevo {
+  border: none;
+  background-color: #1664c2;
+  color: #fff;
 }
 
 .objetivos-boton-nuevo:hover {
   background-color: #124f9a;
 }
 
+.objetivos-boton-aportar {
+  border: 1px solid #1664c2;
+  background-color: var(--color-superficie, #fff);
+  color: #1664c2;
+}
+
+.objetivos-boton-aportar:hover:not(:disabled) {
+  background-color: #eaf5fb;
+}
+
+.objetivos-boton-aportar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.objetivos-cabecera-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .objetivos-formulario-contenedor {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: 100%;
+  min-width: 0;
   padding: 24px;
   border: 1px solid var(--color-borde, #dce7ee);
   border-radius: 12px;
@@ -68,6 +104,7 @@
   border-radius: 8px;
   font-size: 13px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .objetivos-mensaje-exito {
@@ -82,7 +119,7 @@
   color: #c0392b;
 }
 
-/* Modal de confirmación */
+/* MODALES DE CONFIRMACIÓN */
 
 .objetivos-modal-fondo {
   position: fixed;
@@ -93,16 +130,19 @@
   justify-content: center;
   padding: 20px;
   background-color: rgba(15, 35, 50, 0.5);
+  overflow-y: auto;
 }
 
 .objetivos-modal {
   width: 100%;
   max-width: 430px;
+  max-height: calc(100vh - 40px);
   padding: 25px;
   border: 1px solid var(--color-borde, #dce7ee);
   border-radius: 12px;
   background-color: var(--color-superficie, #fff);
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+  overflow-y: auto;
 }
 
 .objetivos-modal h3 {
@@ -116,6 +156,7 @@
   color: var(--color-texto, #456176);
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .objetivos-modal-aviso {
@@ -129,11 +170,13 @@
 .objetivos-modal-acciones {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 22px;
 }
 
 .objetivos-modal-acciones button {
+  min-height: 40px;
   padding: 10px 15px;
   border: none;
   border-radius: 7px;
@@ -161,43 +204,89 @@
   cursor: not-allowed;
 }
 
-.objetivos-cabecera-acciones {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
+/* TABLET */
 
-.objetivos-boton-aportar {
-  flex-shrink: 0;
-  padding: 11px 17px;
-  border: 1px solid #1664c2;
-  border-radius: 8px;
-  background-color: #fff;
-  color: #1664c2;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .objetivos-vista {
+    gap: 20px;
+  }
 
-.objetivos-boton-aportar:hover:not(:disabled) {
-  background-color: #eaf5fb;
-}
+  .objetivos-cabecera {
+    align-items: flex-start;
+  }
 
-.objetivos-boton-aportar:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
   .objetivos-cabecera-acciones {
-    width: 100%;
+    gap: 8px;
+  }
+
+  .objetivos-boton-nuevo,
+  .objetivos-boton-aportar {
+    padding: 10px 13px;
+  }
+
+  .objetivos-formulario-contenedor {
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .objetivos-modal {
+    padding: 22px;
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 768px) {
+  .objetivos-vista {
+    gap: 18px;
+  }
+
+  .objetivos-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .objetivos-cabecera-acciones {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    gap: 9px;
   }
 
   .objetivos-cabecera-acciones button {
     width: 100%;
+    min-height: 44px;
+  }
+
+  .objetivos-formulario-contenedor {
+    gap: 16px;
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .objetivos-formulario-contenedor h3 {
+    font-size: 17px;
+  }
+
+  .objetivos-modal-fondo {
+    align-items: center;
+    padding: 14px;
+  }
+
+  .objetivos-modal {
+    max-height: calc(100vh - 28px);
+    padding: 20px;
+  }
+
+  .objetivos-modal-acciones {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .objetivos-modal-acciones button {
+    width: 100%;
+    min-height: 44px;
   }
 }

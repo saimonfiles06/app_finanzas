@@ -4,7 +4,7 @@ import {
   listarPeriodosResumen,
   obtenerResumen,
 } from "../../services/resumenService";
-
+import RegistroModal from "../../components/historial/RegistroModal";
 import ResumenGraficos from "../../components/resumen/ResumenGraficos";
 
 import "./Resumen.css";
@@ -54,7 +54,9 @@ export default function Resumen() {
   const [cargandoResumen, setCargandoResumen] = useState(false);
 
   const [error, setError] = useState("");
-
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  // Sube cada vez que se crea un registro, para volver a consultar el resumen.
+  const [version, setVersion] = useState(0);
   // Cargar los periodos disponibles.
   useEffect(() => {
     let activo = true;
@@ -132,12 +134,23 @@ export default function Resumen() {
     return () => {
       activo = false;
     };
-  }, [rango, periodo]);
+  }, [rango, periodo, version]);
   // Sin periodo seleccionado no se muestra ningún resumen.
   const resumen = periodo ? resumenCargado : null;
   const periodosDisponibles =
     rango === "mensual" ? periodos.meses : periodos.anios;
+  // Tras crear un registro se actualizan los periodos y los datos.
+  async function alGuardarRegistro() {
+    setMostrarFormulario(false);
 
+    try {
+      setPeriodos(await listarPeriodosResumen());
+    } catch (err) {
+      setError(err.message || "No se han podido actualizar los periodos.");
+    }
+
+    setVersion((actual) => actual + 1);
+  }
   function cambiarRango(nuevoRango) {
     setRango(nuevoRango);
 
@@ -164,39 +177,49 @@ export default function Resumen() {
         </p>
       </header>
 
-      {/* Filtros */}
-      <div className="resumen-filtros">
-        <div className="resumen-filtro">
-          <label htmlFor="resumen-rango">Periodo</label>
+      {/* Filtros y acciones */}
+      <div className="resumen-barra">
+        <div className="resumen-filtros">
+          <div className="resumen-filtro">
+            <label htmlFor="resumen-rango">Periodo</label>
 
-          <select
-            id="resumen-rango"
-            value={rango}
-            onChange={(e) => cambiarRango(e.target.value)}
-          >
-            <option value="mensual">Mensual</option>
-            <option value="anual">Anual</option>
-          </select>
+            <select
+              id="resumen-rango"
+              value={rango}
+              onChange={(e) => cambiarRango(e.target.value)}
+            >
+              <option value="mensual">Mensual</option>
+              <option value="anual">Anual</option>
+            </select>
+          </div>
+
+          <div className="resumen-filtro">
+            <label htmlFor="resumen-periodo">
+              {rango === "mensual" ? "Mes" : "Año"}
+            </label>
+
+            <select
+              id="resumen-periodo"
+              value={periodo}
+              onChange={(e) => setPeriodo(e.target.value)}
+              disabled={periodosDisponibles.length === 0}
+            >
+              {periodosDisponibles.map((item) => (
+                <option key={item} value={item}>
+                  {formatearPeriodo(item, rango)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="resumen-filtro">
-          <label htmlFor="resumen-periodo">
-            {rango === "mensual" ? "Mes" : "Año"}
-          </label>
-
-          <select
-            id="resumen-periodo"
-            value={periodo}
-            onChange={(e) => setPeriodo(e.target.value)}
-            disabled={periodosDisponibles.length === 0}
-          >
-            {periodosDisponibles.map((item) => (
-              <option key={item} value={item}>
-                {formatearPeriodo(item, rango)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <button
+          type="button"
+          className="resumen-boton-nuevo"
+          onClick={() => setMostrarFormulario(true)}
+        >
+          + Nuevo registro
+        </button>
       </div>
 
       {error && (
@@ -279,6 +302,13 @@ export default function Resumen() {
           />
         </>
       ) : null}
+
+      {mostrarFormulario && (
+        <RegistroModal
+          onGuardado={alGuardarRegistro}
+          onCerrar={() => setMostrarFormulario(false)}
+        />
+      )}
     </section>
   );
 }

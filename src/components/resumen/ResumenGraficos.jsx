@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import "./ResumenGraficos.css";
 
-const ANCHO = 760;
-const ALTO = 300;
+const ANCHO = 1100;
+const ALTO = 230;
 
 const MARGEN = {
   superior: 16,

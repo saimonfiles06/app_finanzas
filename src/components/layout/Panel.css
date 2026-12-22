@@ -8,3 +8,28 @@
   min-width: 0;
   padding: 32px;
 }
+
+/* Tablet */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .panel-contenido {
+    padding: 26px 22px;
+  }
+}
+
+/* Móvil */
+@media (max-width: 768px) {
+  .panel {
+    display: block;
+    min-height: 100svh;
+  }
+
+  .panel-contenido {
+    width: 100%;
+    padding: 20px 16px 28px;
+  }
+
+  .panel-contenido > h1 {
+    margin-bottom: 20px;
+    font-size: 24px;
+  }
+}

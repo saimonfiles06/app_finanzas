@@ -9,9 +9,9 @@
 .resumen-grafico {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
-  padding: 18px 20px;
+  padding: 14px 20px 16px;
   border: 1px solid #dfe6ee;
   border-radius: 16px;
   background: #fff;

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 
 import logoParaOscuro from "../../assets/logo_claro.png";
 import logoParaClaro from "../../assets/logo_oscuro.png";
@@ -18,49 +19,132 @@ const GRUPOS = [
   },
 ];
 
-export default function Sidebar({ seccion, onCambiarSeccion, onCerrarSesion }) {
+export default function Sidebar({
+  seccion,
+  onCambiarSeccion,
+  onCerrarSesion,
+}) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+
+  useEffect(() => {
+    if (!menuAbierto) return;
+
+    const overflowAnterior = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    function cerrarConEscape(evento) {
+      if (evento.key === "Escape") {
+        setMenuAbierto(false);
+      }
+    }
+
+    window.addEventListener("keydown", cerrarConEscape);
+
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      window.removeEventListener("keydown", cerrarConEscape);
+    };
+  }, [menuAbierto]);
+
+  function cambiarSeccion(opcion) {
+    onCambiarSeccion(opcion);
+    setMenuAbierto(false);
+  }
+
+  async function cerrarSesion() {
+    setMenuAbierto(false);
+    await onCerrarSesion();
+  }
+
   return (
-    <aside className="sidebar">
-      <img
-        src={logoParaClaro}
-        alt="Gestión Finanzas"
-        className="sidebar-logo para-claro"
-      />
-      <img
-        src={logoParaOscuro}
-        alt="Gestión Finanzas"
-        className="sidebar-logo para-oscuro"
-      />
+    <>
+      <header className="sidebar-movil-cabecera">
+        <img
+          src={logoParaClaro}
+          alt="Gestión Finanzas"
+          className="sidebar-logo para-claro"
+        />
 
-      <nav aria-label="Navegación principal">
-        {GRUPOS.map((grupo) => (
-          <div key={grupo.titulo} className="sidebar-grupo">
-            <h2>{grupo.titulo}</h2>
-            <ul>
-              {grupo.opciones.map((opcion) => (
-                <li key={opcion}>
-                  <button
-                    type="button"
-                    className="sidebar-opcion"
-                    aria-current={opcion === seccion ? "page" : undefined}
-                    onClick={() => onCambiarSeccion(opcion)}
-                  >
-                    {opcion}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
+        <img
+          src={logoParaOscuro}
+          alt="Gestión Finanzas"
+          className="sidebar-logo para-oscuro"
+        />
 
-      <button
-        type="button"
-        className="sidebar-opcion sidebar-salir"
-        onClick={onCerrarSesion}
+        <button
+          type="button"
+          className={`sidebar-menu-boton ${menuAbierto ? "activo" : ""}`}
+          aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={menuAbierto}
+          aria-controls="navegacion-principal"
+          onClick={() => setMenuAbierto((actual) => !actual)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </header>
+
+      {menuAbierto && (
+        <button
+          type="button"
+          className="sidebar-overlay"
+          aria-label="Cerrar menú de navegación"
+          onClick={() => setMenuAbierto(false)}
+        />
+      )}
+
+      <aside
+        id="navegacion-principal"
+        className={`sidebar ${menuAbierto ? "sidebar-abierto" : ""}`}
+        aria-label="Navegación principal"
       >
-        Cerrar sesión
-      </button>
-    </aside>
+        <img
+          src={logoParaClaro}
+          alt="Gestión Finanzas"
+          className="sidebar-logo para-claro"
+        />
+
+        <img
+          src={logoParaOscuro}
+          alt="Gestión Finanzas"
+          className="sidebar-logo para-oscuro"
+        />
+
+        <nav>
+          {GRUPOS.map((grupo) => (
+            <div key={grupo.titulo} className="sidebar-grupo">
+              <h2>{grupo.titulo}</h2>
+
+              <ul>
+                {grupo.opciones.map((opcion) => (
+                  <li key={opcion}>
+                    <button
+                      type="button"
+                      className="sidebar-opcion"
+                      aria-current={
+                        opcion === seccion ? "page" : undefined
+                      }
+                      onClick={() => cambiarSeccion(opcion)}
+                    >
+                      {opcion}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          className="sidebar-opcion sidebar-salir"
+          onClick={cerrarSesion}
+        >
+          Cerrar sesión
+        </button>
+      </aside>
+    </>
   );
 }

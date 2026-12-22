@@ -1,0 +1,65 @@
+.registro-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(7 59 99 / 45%);
+  overflow-y: auto;
+}
+
+.registro-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 15px 45px rgb(0 0 0 / 18%);
+}
+
+.registro-modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.registro-modal-cabecera h2 {
+  margin: 0;
+  color: #173f61;
+  font-size: 21px;
+}
+
+.registro-modal-cerrar {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #f4f9fc;
+  color: #173f61;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+:root[data-theme='dark'] .registro-modal {
+  background: #1f2937;
+}
+
+:root[data-theme='dark'] .registro-modal-cabecera h2 {
+  color: #f3f4f6;
+}
+
+:root[data-theme='dark'] .registro-modal-cerrar {
+  background: #374151;
+  color: #f3f4f6;
+}
+
+@media (max-width: 768px) {
+  .registro-modal {
+    padding: 20px;
+  }
+}

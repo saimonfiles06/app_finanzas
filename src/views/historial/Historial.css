@@ -1,15 +1,21 @@
-
 .historial {
   width: 100%;
+  min-width: 0;
 }
 
 .historial-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 24px;
 }
 
 .historial-cabecera p {
   margin: 0;
   color: #64748b;
+  line-height: 1.5;
 }
 
 .historial-mensaje-error {
@@ -21,8 +27,8 @@
 }
 
 .historial-estado {
-  color: #64748b;
   padding: 24px 0;
+  color: #64748b;
 }
 
 .historial-vacio {
@@ -44,16 +50,21 @@
   color: #64748b;
 }
 
+/* Tabla */
+
 .historial-tabla-contenedor {
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
   background: #ffffff;
   border: 1px solid #dce7ee;
   border-radius: 12px;
+  scrollbar-width: thin;
 }
 
 .historial-tabla {
   width: 100%;
+  min-width: 850px;
   border-collapse: collapse;
   text-align: left;
   white-space: nowrap;
@@ -111,16 +122,10 @@
   color: #b91c1c !important;
 }
 
-/* Cabecera y botón de nuevo registro */
-.historial-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
+/* Botones */
 
 .historial-boton-nuevo {
+  min-height: 40px;
   padding: 11px 18px;
   color: #ffffff;
   background: #1664c2;
@@ -135,7 +140,45 @@
   background: #073b63;
 }
 
-/* Modal general */
+.historial-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.historial-boton-editar,
+.historial-boton-eliminar {
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.historial-boton-editar {
+  color: #1664c2;
+  background: #eaf3ff;
+  border: 1px solid #c7ddf7;
+}
+
+.historial-boton-editar:hover:not(:disabled) {
+  background: #d7e9ff;
+}
+
+.historial-boton-eliminar {
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+}
+
+.historial-boton-eliminar:hover:not(:disabled) {
+  background: #fecaca;
+  border-color: #fca5a5;
+}
+
+/* Modal */
+
 .historial-modal-fondo {
   position: fixed;
   inset: 0;
@@ -163,6 +206,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -173,6 +217,7 @@
 }
 
 .historial-modal-cerrar {
+  flex: 0 0 34px;
   width: 34px;
   height: 34px;
   border: none;
@@ -188,49 +233,6 @@
   cursor: not-allowed;
 }
 
-/* Botón editar */
-.historial-boton-editar {
-  padding: 7px 12px;
-  color: #1664c2;
-  background: #eaf3ff;
-  border: 1px solid #c7ddf7;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.historial-boton-editar:hover:not(:disabled) {
-  background: #d7e9ff;
-}
-
-/* Acciones de cada registro */
-.historial-acciones {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Botón eliminar */
-.historial-boton-eliminar {
-  padding: 7px 12px;
-  color: #b91c1c;
-  background: #fee2e2;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.historial-boton-eliminar:hover:not(:disabled) {
-  background: #fecaca;
-  border-color: #fca5a5;
-}
-
-/* Modal de confirmación */
 .historial-modal-confirmacion {
   max-width: 440px;
 }
@@ -273,7 +275,6 @@
   gap: 10px;
 }
 
-/* Botón cancelar del popup */
 .historial-boton-cancelar {
   padding: 9px 16px;
   color: #173f61;
@@ -289,6 +290,7 @@
 }
 
 /* Estados deshabilitados */
+
 .historial-boton-editar:disabled,
 .historial-boton-eliminar:disabled,
 .historial-boton-cancelar:disabled,
@@ -297,23 +299,63 @@
   cursor: not-allowed;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+/* Tablet: 769px - 1023px */
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .historial-tabla th,
+  .historial-tabla td {
+    padding: 13px 12px;
+  }
+
   .historial-modal {
-    padding: 20px;
+    max-width: 620px;
+    padding: 24px;
+  }
+}
+
+/* Móvil: hasta 768px */
+
+@media (max-width: 768px) {
+  .historial-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
   }
 
   .historial-boton-nuevo {
     width: 100%;
   }
-}
 
-@media (max-width: 480px) {
+  .historial-tabla {
+    min-width: 850px;
+  }
+
+  .historial-modal-fondo {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .historial-modal {
+    max-height: calc(100svh - 24px);
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .historial-modal-cabecera {
+    margin-bottom: 18px;
+  }
+
+  .historial-modal-cabecera h2 {
+    font-size: 19px;
+  }
+
   .historial-confirmacion-acciones {
     flex-direction: column-reverse;
   }
 
   .historial-confirmacion-acciones button {
     width: 100%;
+    min-height: 40px;
   }
 }

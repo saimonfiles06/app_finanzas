@@ -4,35 +4,49 @@
   flex-direction: column;
   gap: 20px;
   width: 100%;
+  min-width: 0;
+}
+
+.presupuesto-formulario-cabecera {
+  min-width: 0;
 }
 
 .presupuesto-formulario-cabecera h2 {
   margin: 0;
   color: var(--color-texto);
   font-size: 1.1rem;
+  overflow-wrap: anywhere;
 }
 
 .presupuesto-formulario-campos {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .presupuesto-formulario-campo {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  width: 100%;
+  min-width: 0;
 }
 
 .presupuesto-formulario-campo label {
   color: var(--color-texto);
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .presupuesto-formulario-campo input,
 .presupuesto-formulario-campo select {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  min-height: 44px;
   padding: 11px 13px;
   border: 1px solid var(--color-borde);
   border-radius: 8px;
@@ -48,9 +62,17 @@
   box-shadow: 0 0 0 3px rgba(29, 134, 199, 0.12);
 }
 
+.presupuesto-formulario-campo input:disabled,
+.presupuesto-formulario-campo select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .presupuesto-formulario-ayuda {
-  color: #718797;
+  color: var(--color-texto-secundario, #718797);
   font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .presupuesto-formulario-error {
@@ -61,22 +83,26 @@
   background: #fff4f4;
   color: #c0392b;
   font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .presupuesto-formulario-acciones {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .presupuesto-formulario-guardar,
 .presupuesto-formulario-cancelar {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .presupuesto-formulario-guardar {
@@ -95,15 +121,40 @@
   color: var(--color-texto);
 }
 
+.presupuesto-formulario-cancelar:hover {
+  background: var(--color-fondo, #f4f9fc);
+}
+
 .presupuesto-formulario button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-@media (max-width: 600px) {
+/* Tablet: 769px - 1023px */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .presupuesto-formulario {
+    gap: 18px;
+  }
+
+  .presupuesto-formulario-campos {
+    gap: 14px;
+  }
+}
+
+/* Móvil: hasta 768px */
+@media (max-width: 768px) {
+  .presupuesto-formulario {
+    gap: 18px;
+  }
+
+  .presupuesto-formulario-campos {
+    gap: 14px;
+  }
+
   .presupuesto-formulario-acciones {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
 
   .presupuesto-formulario-acciones button {

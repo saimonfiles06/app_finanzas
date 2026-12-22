@@ -4,6 +4,7 @@
   flex-direction: column;
   gap: 18px;
   width: 100%;
+  min-width: 0;
 }
 
 .presupuestos-lista-cabecera {
@@ -11,6 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
+  min-width: 0;
 }
 
 .presupuestos-lista-cabecera h3 {
@@ -24,9 +26,11 @@
   margin: 5px 0 0;
   color: #8297a6;
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .presupuestos-lista-cabecera > span {
+  flex-shrink: 0;
   padding: 6px 11px;
   border-radius: 20px;
   background: #eaf5fb;
@@ -53,12 +57,14 @@
   margin: 0;
   color: #8297a6;
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .presupuestos-lista-elementos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px;
+  min-width: 0;
 }
 
 .presupuesto-tarjeta {
@@ -83,6 +89,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
 }
 
 .presupuesto-tarjeta-titulo {
@@ -108,15 +115,18 @@
   color: #456176;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .presupuesto-tarjeta-acciones {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   gap: 5px;
 }
 
 .presupuesto-tarjeta-acciones button {
+  min-height: 34px;
   padding: 6px 8px;
   border: none;
   border-radius: 6px;
@@ -124,6 +134,7 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color 0.2s;
 }
 
 .presupuesto-accion-editar {
@@ -146,12 +157,14 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
 }
 
 .presupuesto-tarjeta-importes > div {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .presupuesto-tarjeta-importes span {
@@ -163,6 +176,7 @@
   color: #173f61;
   font-size: 16px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .presupuesto-progreso {
@@ -197,6 +211,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .presupuesto-tarjeta-resumen span {
@@ -207,6 +222,7 @@
 .presupuesto-tarjeta-resumen strong {
   font-size: 12px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .presupuesto-estado-correcto {
@@ -225,29 +241,71 @@
   margin: -7px 0 0;
   color: #c0392b;
   font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .presupuesto-progreso-aviso + .presupuesto-tarjeta-resumen + .presupuesto-aviso {
   color: #b47b12;
 }
 
-@media (max-width: 800px) {
+/* Tablet: 769px - 1023px */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .presupuestos-lista {
+    gap: 16px;
+  }
+
   .presupuestos-lista-elementos {
     grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .presupuesto-tarjeta {
+    padding: 16px;
   }
 }
 
-@media (max-width: 480px) {
+/* Móvil: hasta 768px */
+@media (max-width: 768px) {
+  .presupuestos-lista {
+    gap: 15px;
+  }
+
   .presupuestos-lista-cabecera {
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .presupuestos-lista-elementos {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .presupuesto-tarjeta {
+    gap: 15px;
+    padding: 15px;
   }
 
   .presupuesto-tarjeta-cabecera {
     flex-direction: column;
+    gap: 10px;
   }
 
   .presupuesto-tarjeta-acciones {
     width: 100%;
+  }
+
+  .presupuesto-tarjeta-acciones button {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .presupuesto-tarjeta-importes strong {
+    font-size: 15px;
+  }
+
+  .presupuestos-lista-vacia {
+    padding: 28px 16px;
   }
 }

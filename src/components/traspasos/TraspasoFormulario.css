@@ -1,9 +1,9 @@
-
 .traspaso-formulario {
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
+  min-width: 0;
 }
 
 .traspaso-formulario-descripcion {
@@ -13,12 +13,14 @@
   color: #456176;
   font-size: 13px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .traspaso-formulario-campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+  min-width: 0;
 }
 
 .traspaso-campo {
@@ -68,11 +70,15 @@
 .traspaso-ayuda {
   color: #71899b;
   font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .traspaso-error-campo {
   color: #c0392b;
   font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .traspaso-formulario-error {
@@ -83,6 +89,8 @@
   background-color: #fff4f4;
   color: #c0392b;
   font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .traspaso-formulario-acciones {
@@ -93,6 +101,7 @@
 }
 
 .traspaso-formulario-acciones button {
+  min-height: 40px;
   padding: 10px 18px;
   border: none;
   border-radius: 8px;
@@ -125,20 +134,45 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 600px) {
+/* TABLET */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .traspaso-formulario {
+    gap: 18px;
+  }
+
+  .traspaso-formulario-campos {
+    gap: 16px;
+  }
+}
+
+/* MÓVIL */
+@media (max-width: 768px) {
+  .traspaso-formulario {
+    gap: 16px;
+  }
+
   .traspaso-formulario-campos {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .traspaso-campo-completo {
     grid-column: auto;
   }
 
+  .traspaso-campo input,
+  .traspaso-campo select {
+    padding: 12px;
+    font-size: 16px;
+  }
+
   .traspaso-formulario-acciones {
     flex-direction: column-reverse;
+    gap: 8px;
   }
 
   .traspaso-formulario-acciones button {
     width: 100%;
+    min-height: 44px;
   }
 }

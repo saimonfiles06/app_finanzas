@@ -1,9 +1,18 @@
+
+.selector-tema {
+  width: 100%;
+  min-width: 0;
+}
+
 .selector-tema label {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-height: 44px;
+  color: var(--color-texto);
   font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -13,7 +22,7 @@
   flex-shrink: 0;
   width: 48px;
   height: 28px;
-  min-height: 0;
+  min-height: 28px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -43,6 +52,11 @@
   transform: translateX(20px);
 }
 
+.selector-tema input:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 3px;
+}
+
 .selector-tema input:disabled {
   opacity: 0.6;
   cursor: wait;
@@ -50,5 +64,29 @@
 
 .selector-tema p {
   margin: 8px 0 0;
-  font-size: 14px;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Tablet: 769px - 1023px */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .selector-tema label {
+    gap: 12px;
+    font-size: 14px;
+  }
+}
+
+/* Móvil: hasta 768px */
+@media (max-width: 768px) {
+  .selector-tema label {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .selector-tema input {
+    width: 48px;
+    height: 28px;
+  }
 }

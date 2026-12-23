@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { crearRegistro } from '../../services/registrosService'
+import { crearRegistro, actualizarRegistro } from '../../services/registrosService'
 import RegistroFormulario from './RegistroFormulario'
 import './RegistroModal.css'
 
-// Ventana para crear un registro desde cualquier pantalla.
-export default function RegistroModal({ onGuardado, onCerrar }) {
+// Ventana para crear o editar un registro desde cualquier pantalla.
+// Sin la propiedad "registro" crea uno nuevo; con ella, lo edita.
+export default function RegistroModal({ registro = null, onGuardado, onCerrar }) {
   // Cerrar con la tecla Escape.
   useEffect(() => {
     function alPulsarTecla(evento) {
@@ -16,7 +17,12 @@ export default function RegistroModal({ onGuardado, onCerrar }) {
   }, [onCerrar])
 
   async function guardar(datos) {
-    await crearRegistro(datos)
+    if (registro) {
+      await actualizarRegistro(registro.id, datos)
+    } else {
+      await crearRegistro(datos)
+    }
+
     onGuardado()
   }
 
@@ -34,7 +40,9 @@ export default function RegistroModal({ onGuardado, onCerrar }) {
         aria-labelledby="registro-modal-titulo"
       >
         <div className="registro-modal-cabecera">
-          <h2 id="registro-modal-titulo">Nuevo registro</h2>
+          <h2 id="registro-modal-titulo">
+            {registro ? 'Editar registro' : 'Nuevo registro'}
+          </h2>
 
           <button
             type="button"
@@ -46,7 +54,11 @@ export default function RegistroModal({ onGuardado, onCerrar }) {
           </button>
         </div>
 
-        <RegistroFormulario onGuardar={guardar} onCancelar={onCerrar} />
+        <RegistroFormulario
+          registro={registro}
+          onGuardar={guardar}
+          onCancelar={onCerrar}
+        />
       </div>
     </div>
   )

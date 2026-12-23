@@ -2,8 +2,20 @@ import { useEffect, useState } from "react";
 
 import logoParaOscuro from "../../assets/logo_claro.png";
 import logoParaClaro from "../../assets/logo_oscuro.png";
+import "bootstrap-icons/font/bootstrap-icons.css";
 import "./Sidebar.css";
 
+const ICONOS = {
+  Resumen: "bi-speedometer2",
+  "Ingresos y gastos": "bi-arrow-left-right",
+  Historial: "bi-clock-history",
+  Presupuestos: "bi-wallet2",
+  Objetivos: "bi-bullseye",
+  Inversiones: "bi-graph-up-arrow",
+  Categorías: "bi-tags",
+  Bancos: "bi-bank",
+  Cuenta: "bi-person-circle",
+};
 const GRUPOS = [
   {
     titulo: "Día a día",
@@ -19,11 +31,7 @@ const GRUPOS = [
   },
 ];
 
-export default function Sidebar({
-  seccion,
-  onCambiarSeccion,
-  onCerrarSesion,
-}) {
+export default function Sidebar({ seccion, onCambiarSeccion, onCerrarSesion }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   useEffect(() => {
@@ -123,12 +131,14 @@ export default function Sidebar({
                     <button
                       type="button"
                       className="sidebar-opcion"
-                      aria-current={
-                        opcion === seccion ? "page" : undefined
-                      }
+                      aria-current={opcion === seccion ? "page" : undefined}
                       onClick={() => cambiarSeccion(opcion)}
                     >
-                      {opcion}
+                      <i
+                        className={`bi ${ICONOS[opcion]}`}
+                        aria-hidden="true"
+                      />
+                      <span>{opcion}</span>
                     </button>
                   </li>
                 ))}
@@ -142,7 +152,8 @@ export default function Sidebar({
           className="sidebar-opcion sidebar-salir"
           onClick={cerrarSesion}
         >
-          Cerrar sesión
+          <i className="bi bi-box-arrow-right" aria-hidden="true" />
+          <span>Cerrar sesión</span>
         </button>
       </aside>
     </>

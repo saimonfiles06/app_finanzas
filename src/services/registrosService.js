@@ -75,21 +75,17 @@ function gestionarError(error) {
   }
 }
 
-// Obtener todos los registros del usuario autenticado.
-// Se piden por páginas para no toparse con el límite de 1000 filas.
-export async function listarRegistros() {
+// Leer todas las filas de una consulta, evitando el límite de 1000 filas.
+async function leerTodo(construirConsulta) {
   const TAMANO_PAGINA = 1000
   let resultados = []
   let desde = 0
 
   while (true) {
-    const { data, error } = await supabase
-      .from('registros')
-      .select(CAMPOS_REGISTRO)
-      .order('fecha', { ascending: false })
-      .order('fecha_creacion', { ascending: false })
-      .order('id', { ascending: false })
-      .range(desde, desde + TAMANO_PAGINA - 1)
+    const { data, error } = await construirConsulta().range(
+      desde,
+      desde + TAMANO_PAGINA - 1
+    )
 
     if (error) gestionarError(error)
 
@@ -103,6 +99,92 @@ export async function listarRegistros() {
   }
 
   return resultados
+}
+
+export async function listarRegistros() {
+  return leerTodo(() =>
+    supabase
+      .from('registros')
+      .select(CAMPOS_REGISTRO)
+      .order('fecha', { ascending: false })
+      .order('fecha_creacion', { ascending: false })
+      .order('id', { ascending: false })
+  )
+}
+
+// Todos los movimientos: registros, ahorro, inversiones, traspasos y ajustes.
+// Reutiliza la vista v_operaciones (no incluye los ajustes de saldo, que se
+// leen de movimientos_bancos).
+export async function listarMovimientos() {
+  const [operaciones, ajustes] = await Promise.all([
+    leerTodo(() =>
+      supabase
+        .from('v_operaciones')
+        .select('*')
+        .order('fecha', { ascending: false })
+        .order('origen', { ascending: true })
+        .order('id', { ascending: false })
+    ),
+    leerTodo(() =>
+      supabase
+        .from('movimientos_bancos')
+        .select(
+          'id, banco_id, importe, fecha, descripcion, banco:bancos!movimientos_bancos_banco_id_usuario_id_fkey(nombre)'
+        )
+        .eq('tipo', 'ajuste')
+        .order('fecha', { ascending: false })
+        .order('id', { ascending: false })
+    )
+  ])
+
+  const normalizadas = operaciones.map((fila) => {
+    const importe = Number(fila.importe)
+    const esRegistro = fila.origen === 'registro'
+
+    return {
+      clave: `${fila.origen}-${fila.id}`,
+      id: esRegistro ? Number(fila.id) : fila.id,
+      origen: fila.origen,
+      tipo: fila.tipo,
+      fecha: fila.fecha,
+      concepto: esRegistro
+        ? fila.observaciones || 'Sin concepto'
+        : fila.concepto,
+      categoria_id: fila.categoria_id,
+      categoria: esRegistro ? fila.concepto : '',
+      banco_id: fila.banco_origen_id,
+      banco: fila.banco_destino_id
+        ? `${fila.cuenta_origen} → ${fila.cuenta_destino}`
+        : fila.cuenta_origen,
+      descripcion: fila.observaciones || '',
+      importe: Math.abs(importe),
+      // Efecto sobre el patrimonio: los traspasos no lo modifican.
+      efecto:
+        fila.tipo === 'ingreso'
+          ? importe
+          : fila.tipo === 'traspaso'
+            ? 0
+            : -importe
+    }
+  })
+
+  const ajustesNormalizados = ajustes.map((fila) => ({
+    clave: `ajuste-${fila.id}`,
+    id: fila.id,
+    origen: 'ajuste',
+    tipo: 'ajuste',
+    fecha: fila.fecha,
+    concepto: fila.descripcion || 'Ajuste de saldo',
+    categoria_id: null,
+    categoria: '',
+    banco_id: fila.banco_id,
+    banco: fila.banco?.nombre || '',
+    descripcion: fila.descripcion || '',
+    importe: Math.abs(Number(fila.importe)),
+    efecto: Number(fila.importe)
+  }))
+
+  return [...normalizadas, ...ajustesNormalizados]
 }
 // Crear un registro.
 export async function crearRegistro(datos) {

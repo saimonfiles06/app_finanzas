@@ -298,7 +298,73 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Filtros, ordenación y nuevos tipos de movimiento */
 
+.historial-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.historial-filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.historial-filtros select {
+  min-height: 34px;
+  padding: 6px 10px;
+  color: #173f61;
+  background: #ffffff;
+  border: 1px solid #dce7ee;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.historial-contador {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.historial-limpiar {
+  padding: 7px 12px;
+  color: #1664c2;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.historial-orden {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.historial-orden:hover {
+  color: #173f61;
+}
+
+.historial-tipo-ahorro { color: #1664c2; background: #dbeafe; }
+.historial-tipo-inversion { color: #7e22ce; background: #f3e8ff; }
+.historial-tipo-traspaso { color: #475569; background: #e2e8f0; }
+.historial-tipo-ajuste { color: #a16207; background: #fef9c3; }
+
+.historial-gestion {
+  color: #94a3b8;
+  font-size: 12px;
+}
 /* Tablet: 769px - 1023px */
 
 @media (min-width: 769px) and (max-width: 1023px) {

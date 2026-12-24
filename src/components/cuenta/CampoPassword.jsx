@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import 'bootstrap-icons/font/bootstrap-icons.css'
 import './CampoPassword.css'
 
+// Campo de contraseña con icono para mostrarla u ocultarla.
 export default function CampoPassword({ id, etiqueta, ...props }) {
   const [visible, setVisible] = useState(false)
 
@@ -12,9 +14,13 @@ export default function CampoPassword({ id, etiqueta, ...props }) {
         <button
           type="button"
           aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${etiqueta.toLowerCase()}`}
+          aria-pressed={visible}
           onClick={() => setVisible(!visible)}
         >
-          {visible ? 'Ocultar' : 'Mostrar'}
+          <i
+            className={`bi ${visible ? 'bi-eye-slash' : 'bi-eye'}`}
+            aria-hidden="true"
+          />
         </button>
       </div>
     </div>

@@ -144,7 +144,6 @@
 ===================================================== */
 
 :root[data-theme='dark'] :is(
-  .campo-password-fila button,
   .auth-card .boton-secundario,
   .selector-tema input
 ) {
@@ -152,7 +151,6 @@
 }
 
 :root[data-theme='dark'] .campo-password-fila button {
-  background: #111827;
   color: #a9c4ff;
 }
 

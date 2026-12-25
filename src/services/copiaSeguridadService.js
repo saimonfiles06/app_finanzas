@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase'
 import { obtenerFechaActual } from '../utils/fechas'
 
 // Columnas del CSV. Cada fila usa solo las que le corresponden.
-const COLUMNAS = [
+export const COLUMNAS = [
   'seccion',
   'id',
   'fecha',
@@ -21,6 +21,11 @@ const COLUMNAS = [
   'archivado',
   'fondo_emergencia',
   'configurado',
+  // Referencias por id: permiten restaurar aunque haya nombres repetidos.
+  'banco_id',
+  'banco_destino_id',
+  'categoria_id',
+  'objetivo_id',
 ]
 
 // Leer todas las filas de una tabla, evitando el límite de 1000 filas.
@@ -127,6 +132,7 @@ export async function obtenerFilasCopia() {
     fecha: x.fecha,
     importe: Number(x.importe),
     banco: banco.get(x.banco_id),
+    banco_id: x.banco_id,
     descripcion: x.descripcion,
   })
 
@@ -162,22 +168,27 @@ export async function obtenerFilasCopia() {
       tipo: x.tipo,
       importe: Number(x.limite),
       categoria: categoria.get(x.categoria_id),
+      categoria_id: x.categoria_id,
       periodo: x.periodo,
     })),
     ...porFecha(registros).map((x) => ({
       ...movimiento('registro', x),
       tipo: x.tipo,
       categoria: categoria.get(x.categoria_id),
+      categoria_id: x.categoria_id,
     })),
     ...porFecha(aportaciones).map((x) => ({
       ...movimiento('aportacion', x),
       objetivo: objetivo.get(x.objetivo_id),
+      objetivo_id: x.objetivo_id,
     })),
     ...porFecha(inversiones).map((x) => movimiento('inversion', x)),
     ...porFecha(traspasos).map((x) => ({
       ...movimiento('traspaso', x),
       banco: banco.get(x.banco_origen_id),
+      banco_id: x.banco_origen_id,
       banco_destino: banco.get(x.banco_destino_id),
+      banco_destino_id: x.banco_destino_id,
     })),
     ...porFecha(ajustes).map((x) => movimiento('ajuste', x)),
   ]

@@ -72,7 +72,26 @@
 :root[data-theme='dark'] .copia-seguridad p[role='status'] {
   color: #a8e6bb;
 }
+.copia-seguridad a {
+  color: var(--color-principal);
+}
 
+.copia-repetidos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.copia-repetidos input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+}
 /* Tablet: 769px - 1023px */
 @media (min-width: 769px) and (max-width: 1023px) {
   /* La tarjeta ocupa toda la fila, debajo de Datos y Apariencia. */

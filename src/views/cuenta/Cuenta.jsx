@@ -1,4 +1,5 @@
 import CambiarPassword from '../../components/cuenta/CambiarPassword'
+import CopiaSeguridad from '../../components/cuenta/CopiaSeguridad'
 import SelectorTema from '../../components/cuenta/SelectorTema'
 import './Cuenta.css'
 
@@ -15,6 +16,11 @@ export default function Cuenta({ email }) {
         <section className="cuenta-tarjeta">
           <h2>Apariencia</h2>
           <SelectorTema />
+        </section>
+
+        <section className="cuenta-tarjeta cuenta-copia">
+          <h2>Copia de seguridad</h2>
+          <CopiaSeguridad />
         </section>
       </div>
 

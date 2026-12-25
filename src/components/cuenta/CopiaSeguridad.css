@@ -1,0 +1,53 @@
+.copia-seguridad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.copia-seguridad p {
+  margin: 0;
+  color: #687386;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.copia-seguridad .boton {
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 18px;
+}
+
+.copia-seguridad p[role='alert'] {
+  color: #b42318;
+}
+
+:root[data-theme='dark'] .copia-seguridad p {
+  color: #a8b2c3;
+}
+
+:root[data-theme='dark'] .copia-seguridad p[role='alert'] {
+  color: #ffb3b3;
+}
+
+/* Tablet: 769px - 1023px */
+@media (min-width: 769px) and (max-width: 1023px) {
+  /* La tarjeta ocupa toda la fila, debajo de Datos y Apariencia. */
+  .cuenta-columna > .cuenta-copia {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Móvil: hasta 768px */
+@media (max-width: 768px) {
+  .copia-seguridad {
+    gap: 14px;
+  }
+
+  .copia-seguridad .boton {
+    width: 100%;
+  }
+}

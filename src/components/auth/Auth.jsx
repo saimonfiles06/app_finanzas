@@ -68,7 +68,7 @@ export default function Auth({ modo, onCambiarModo, onVolver }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={esRegistro ? "new-password" : "current-password"}
-            minLength={esRegistro ? 8 : undefined}
+            minLength={esRegistro ? 12 : undefined}
             required
           />
 

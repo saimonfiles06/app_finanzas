@@ -50,7 +50,7 @@ export default function NuevaPassword({ onTerminar }) {
             value={nueva}
             onChange={(e) => setNueva(e.target.value)}
             autoComplete="new-password"
-            minLength={8}
+            minLength={12}
             required
           />
           <CampoPassword
@@ -59,7 +59,7 @@ export default function NuevaPassword({ onTerminar }) {
             value={repetir}
             onChange={(e) => setRepetir(e.target.value)}
             autoComplete="new-password"
-            minLength={8}
+            minLength={12}
             required
           />
 

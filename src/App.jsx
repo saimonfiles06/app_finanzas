@@ -1,67 +1,70 @@
-import { useEffect, useState } from 'react'
-import Auth from './components/auth/Auth'
-import RecuperarPassword from './components/auth/RecuperarPassword'
-import NuevaPassword from './components/auth/NuevaPassword'
-import { supabase } from './lib/supabase'
-import { obtenerTema } from './services/perfilService'
-import Panel from './components/layout/Panel'
-import WelcomeView from './views/auth/WelcomeView'
-import './tema.css'
+import { useEffect, useState } from "react";
+import Auth from "./components/auth/Auth";
+import RecuperarPassword from "./components/auth/RecuperarPassword";
+import NuevaPassword from "./components/auth/NuevaPassword";
+import { supabase } from "./lib/supabase";
+import { obtenerTema } from "./services/perfilService";
+import Panel from "./components/layout/Panel";
+import WelcomeView from "./views/auth/WelcomeView";
+import "./tema.css";
 
 function App() {
-  const [session, setSession] = useState(null)
-  const [cargando, setCargando] = useState(true)
+  const [session, setSession] = useState(null);
+  const [cargando, setCargando] = useState(true);
   // 'inicio', 'login', 'registro' o 'recuperar'
-  const [vista, setVista] = useState('inicio')
+  const [vista, setVista] = useState("inicio");
   // true al entrar desde el enlace del correo de recuperación
-  const [recuperando, setRecuperando] = useState(false)
+  const [recuperando, setRecuperando] = useState(false);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((evento, nuevaSesion) => {
-      setSession(nuevaSesion)
-      setCargando(false)
-      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true)
-      if (!nuevaSesion) setRecuperando(false)
-      if (nuevaSesion) setVista('inicio')
-    })
-    return () => data.subscription.unsubscribe()
-  }, [])
+      console.log("Evento de autenticación:", evento);
+
+      setSession(nuevaSesion);
+      setCargando(false);
+      if (evento === "PASSWORD_RECOVERY") setRecuperando(true);
+      if (!nuevaSesion) setRecuperando(false);
+      if (nuevaSesion) setVista("inicio");
+    });
+
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   // El modo se guarda en el perfil. Sin sesión se usa siempre el modo claro.
-  const usuarioId = session?.user.id
+  const usuarioId = session?.user.id;
 
   useEffect(() => {
-    let activo = true
+    let activo = true;
 
     async function aplicarTema() {
-      const tema = usuarioId ? await obtenerTema() : 'light'
-      if (activo) document.documentElement.dataset.theme = tema
+      const tema = usuarioId ? await obtenerTema() : "light";
+      if (activo) document.documentElement.dataset.theme = tema;
     }
 
-    aplicarTema()
+    aplicarTema();
     return () => {
-      activo = false
-    }
-  }, [usuarioId])
+      activo = false;
+    };
+  }, [usuarioId]);
 
-  if (cargando) return <p>Cargando...</p>
+  if (cargando) return <p>Cargando...</p>;
 
   if (session && recuperando) {
-    return <NuevaPassword onTerminar={() => setRecuperando(false)} />
+    return <NuevaPassword onTerminar={() => setRecuperando(false)} />;
   }
 
   if (!session) {
-    if (vista === 'recuperar') {
-      return <RecuperarPassword onVolver={() => setVista('login')} />
+    if (vista === "recuperar") {
+      return <RecuperarPassword onVolver={() => setVista("login")} />;
     }
 
-    if (vista === 'inicio') {
+    if (vista === "inicio") {
       return (
         <WelcomeView
-          onRegistro={() => setVista('registro')}
-          onLogin={() => setVista('login')}
+          onRegistro={() => setVista("registro")}
+          onLogin={() => setVista("login")}
         />
-      )
+      );
     }
 
     return (
@@ -69,12 +72,12 @@ function App() {
         key={vista}
         modo={vista}
         onCambiarModo={setVista}
-        onVolver={() => setVista('inicio')}
+        onVolver={() => setVista("inicio")}
       />
-    )
+    );
   }
 
-  return <Panel email={session.user.email} />
+  return <Panel email={session.user.email} />;
 }
 
-export default App
+export default App;

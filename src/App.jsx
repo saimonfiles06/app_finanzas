@@ -12,7 +12,7 @@ import { obtenerTema } from "./services/perfilService";
 import Panel from "./components/layout/Panel";
 import WelcomeView from "./views/auth/WelcomeView";
 import "./tema.css";
-import { SpeedInsights } from "@vercel/speed-insights/next"; //Analíticas Vercel
+import { SpeedInsights } from "@vercel/speed-insights/react"; //Analíticas Vercel
 function App() {
   const [session, setSession] = useState(null);
   const [cargando, setCargando] = useState(true);

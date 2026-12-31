@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { limpiarRecuperacion } from '../../lib/recuperacion'
 import CampoPassword from '../cuenta/CampoPassword'
 
 // Pantalla que se muestra al entrar desde el enlace del correo de recuperación.
@@ -35,7 +36,13 @@ export default function NuevaPassword({ onTerminar }) {
       return
     }
 
+    limpiarRecuperacion()
     onTerminar()
+  }
+
+  // Cerrar sesión hace que App quite la marca y vuelva a la pantalla de inicio.
+  async function cancelar() {
+    await supabase.auth.signOut()
   }
 
   return (
@@ -69,6 +76,16 @@ export default function NuevaPassword({ onTerminar }) {
             {enviando ? 'Guardando...' : 'Guardar contraseña'}
           </button>
         </form>
+
+        <div className="auth-acciones">
+          <button
+            type="button"
+            className="boton boton-secundario"
+            onClick={cancelar}
+          >
+            Cancelar
+          </button>
+        </div>
       </section>
     </main>
   )

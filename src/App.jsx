@@ -3,6 +3,11 @@ import Auth from './components/auth/Auth'
 import RecuperarPassword from './components/auth/RecuperarPassword'
 import NuevaPassword from './components/auth/NuevaPassword'
 import { supabase } from './lib/supabase'
+import {
+  hayRecuperacionPendiente,
+  limpiarRecuperacion,
+  marcarRecuperacion
+} from './lib/recuperacion'
 import { obtenerTema } from './services/perfilService'
 import Panel from './components/layout/Panel'
 import WelcomeView from './views/auth/WelcomeView'
@@ -13,15 +18,22 @@ function App() {
   const [cargando, setCargando] = useState(true)
   // 'inicio', 'login', 'registro' o 'recuperar'
   const [vista, setVista] = useState('inicio')
-  // true al entrar desde el enlace del correo de recuperación
-  const [recuperando, setRecuperando] = useState(false)
+  // true al entrar desde el enlace del correo de recuperación. Empieza en
+  // true si la marca se guardó antes (recarga de página o evento perdido).
+  const [recuperando, setRecuperando] = useState(hayRecuperacionPendiente)
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((evento, nuevaSesion) => {
       setSession(nuevaSesion)
       setCargando(false)
-      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true)
-      if (!nuevaSesion) setRecuperando(false)
+      if (evento === 'PASSWORD_RECOVERY') {
+        marcarRecuperacion()
+        setRecuperando(true)
+      }
+      if (!nuevaSesion) {
+        limpiarRecuperacion()
+        setRecuperando(false)
+      }
       if (nuevaSesion) setVista('inicio')
     })
     return () => data.subscription.unsubscribe()

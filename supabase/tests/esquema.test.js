@@ -23,6 +23,11 @@ const PREPARACION = `
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('app.uid', true), '')::uuid
   $$;
+    create function auth.jwt() returns jsonb language sql stable as $$
+    select jsonb_build_object(
+      'aal', coalesce(nullif(current_setting('app.aal', true), ''), 'aal2')
+    )
+  $$;
   grant usage on schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated, service_role;
   alter default privileges in schema public
@@ -43,7 +48,15 @@ async function nuevoUsuario() {
 async function como(uid) {
     await db.exec('reset role')
     await db.query("select set_config('app.uid', $1, false)", [uid])
+    // Por defecto la sesión ha pasado el segundo factor (aal2).
+    await db.query("select set_config('app.aal', '', false)")
     await db.exec('set role authenticated')
+}
+
+// Igual que como(), pero con una sesión que solo ha puesto la contraseña (aal1).
+async function comoSinSegundoFactor(uid) {
+    await como(uid)
+    await db.query("select set_config('app.aal', 'aal1', false)")
 }
 
 async function comoAnonimo() {
@@ -459,7 +472,45 @@ describe('seguridad', () => {
             /permission denied/
         )
     })
+    it('sin segundo factor no se ven ni se escriben datos', async () => {
+        const e = await escenario(100)
+        await registrar(e, 'ingreso', 10)
 
+        await comoSinSegundoFactor(e.uid)
+
+        for (const tabla of ['bancos', 'registros', 'categorias', 'perfiles',
+            'objetivos', 'movimientos_bancos', 'v_saldos_bancos', 'v_operaciones']) {
+            const { rows } = await db.query(`select * from public.${tabla}`)
+            expect(rows, tabla).toHaveLength(0)
+        }
+        await expect(
+            db.query(
+                `insert into public.categorias (nombre, tipo) values ('Otra', 'gasto')`
+            )
+        ).rejects.toThrow(/row-level security/)
+
+        // Al volver a aal2 todo sigue intacto.
+        await como(e.uid)
+        expect(await saldo(e.banco)).toBe(110)
+    })
+
+    it('sin segundo factor no se puede llamar a las funciones de la app', async () => {
+        const e = await escenario(100)
+        await comoSinSegundoFactor(e.uid)
+
+        const uuid = '00000000-0000-0000-0000-000000000000'
+        const llamadas = [
+            ["select public.ajustar_saldo($1, 0, '2026-12-20')", [e.banco]],
+            ['select public.archivar_banco($1)', [e.banco]],
+            ['select public.restaurar_banco($1)', [e.banco]],
+            ["select public.ejecutar_traspaso($1, $1, 10, '2026-12-20')", [e.banco]],
+            ["select public.actualizar_traspaso($1, 1, 2, 10, '2026-12-20')", [uuid]],
+            ['select public.eliminar_traspaso($1)', [uuid]]
+        ]
+        for (const [sql, params] of llamadas) {
+            await expect(db.query(sql, params), sql).rejects.toThrow(/segundo factor/)
+        }
+    })
     it('un visitante sin sesión no puede leer nada', async () => {
         await escenario(100)
         await comoAnonimo()

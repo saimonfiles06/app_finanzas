@@ -26,3 +26,16 @@ Esta carpeta guarda el backend como código para que se pueda revisar, versionar
 `actualizar_traspaso`, `eliminar_traspaso`.
 
 El resto de funciones son internas (triggers y comprobaciones) y no son ejecutables por usuarios.
+
+- `20270102000000_exigir_segundo_factor.sql`: exige sesión con segundo factor (AAL2) en todas
+  las tablas y en las funciones que llama la app.
+
+## Interruptor de emergencia del 2FA
+
+Si el segundo factor bloqueara a todos los usuarios, esta consulta en el SQL Editor desactiva la
+exigencia al instante (las pantallas de la app siguen pidiéndolo):
+
+    create or replace function public.sesion_aal2()
+    returns boolean language sql stable set search_path = '' as $$ select true $$;
+
+Para volver a activarla, ejecuta de nuevo el apartado 1 de la migración `20270102000000`.

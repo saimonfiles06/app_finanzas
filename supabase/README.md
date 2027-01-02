@@ -39,3 +39,7 @@ exigencia al instante (las pantallas de la app siguen pidiéndolo):
     returns boolean language sql stable set search_path = '' as $$ select true $$;
 
 Para volver a activarla, ejecuta de nuevo el apartado 1 de la migración `20270102000000`.
+
+- `20270102120000_cuentas_compartidas.sql`: permite que una cuenta (miembro) trabaje sobre los
+  datos de otra (propietario) mediante la tabla `cuentas_compartidas` y la función
+  `uid_efectivo()`. Los vínculos se crean y se quitan solo desde el SQL Editor.

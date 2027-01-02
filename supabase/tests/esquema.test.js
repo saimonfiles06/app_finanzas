@@ -523,3 +523,59 @@ describe('seguridad', () => {
         ).rejects.toThrow(/permission denied/)
     })
 })
+describe('cuenta compartida', () => {
+    async function vincular(miembro, propietario) {
+        await db.exec('reset role')
+        await db.query(
+            'insert into public.cuentas_compartidas (miembro_id, propietario_id) values ($1, $2)',
+            [miembro, propietario]
+        )
+    }
+
+    it('el miembro ve y escribe en los datos del propietario', async () => {
+        const e = await escenario(100)
+        await registrar(e, 'ingreso', 10)
+        const miembro = await nuevoUsuario()
+        await vincular(miembro, e.uid)
+
+        await como(miembro)
+        expect(await saldo(e.banco)).toBe(110)
+
+        const nuevo = await registrar(e, 'gasto', 20)
+        const fila = await una('select usuario_id from public.registros where id = $1', [nuevo.id])
+        expect(fila.usuario_id).toBe(e.uid)
+
+        await db.query("select public.ajustar_saldo($1, 200, '2026-12-20')", [e.banco])
+        expect(await saldo(e.banco)).toBe(200)
+
+        await como(e.uid)
+        expect(await saldo(e.banco)).toBe(200)
+    })
+
+    it('un tercero sigue sin ver nada', async () => {
+        const e = await escenario(100)
+        const miembro = await nuevoUsuario()
+        await vincular(miembro, e.uid)
+        const otro = await escenario(50)
+
+        await como(otro.uid)
+        const bancos = await db.query('select id from public.v_saldos_bancos')
+        expect(bancos.rows.map((f) => f.id)).toEqual([otro.banco])
+    })
+
+    it('el miembro no puede crear ni leer vínculos', async () => {
+        const e = await escenario(100)
+        const miembro = await nuevoUsuario()
+
+        await como(miembro)
+        await expect(
+            db.query(
+                'insert into public.cuentas_compartidas (miembro_id, propietario_id) values ($1, $2)',
+                [miembro, e.uid]
+            )
+        ).rejects.toThrow(/permission denied/)
+        await expect(db.query('select * from public.cuentas_compartidas')).rejects.toThrow(
+            /permission denied/
+        )
+    })
+})
